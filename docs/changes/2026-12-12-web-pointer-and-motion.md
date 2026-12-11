@@ -45,6 +45,13 @@ The owner asked for a more engaging, modern pointer (taking ideas from the Simpl
   - `src/tools/PdfToImagesTool.tsx`, `SignTool.tsx`, `SplitTool.tsx`, `OrganizeTool.tsx`, `PageNumbersTool.tsx`
   - `src/styles.css` (website-only section at the end), `vercel.json`
 
+## Follow-up (same day): the pointer after choosing a file
+
+The owner noticed that after choosing a file, the pointer's circle was still where he had clicked and then glided across to the mouse. While the file picker is open, the page gets no mouse movement.
+- The circle now hides whenever the page loses the pointer: a file picker or other dialog opens, the window or tab loses focus, or the pointer leaves the window.
+- On the next mouse movement it reappears exactly under the pointer, fading in, with no glide and no leftover stretch.
+- Checked in a browser: hidden while the picker is open, then the first frame after moving lands at the new position.
+
 ## Website, app or both?
 
 Website only. The app looks and reads exactly as before. The guidance text and sliding switches could go to the app later, if the owner wants them there.

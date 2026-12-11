@@ -116,14 +116,40 @@ export function WebCursor() {
       root.dataset.mode = kind;
     };
 
+    // Put the halo straight under the pointer, at rest, with nothing carried
+    // over from before (no glide across the screen, no leftover stretch).
+    const jumpTo = (x: number, y: number) => {
+      for (const s of [hx, hy, hw, hh, hr, press, dotScale]) s.vel = 0;
+      hx.v = hx.to = x;
+      hy.v = hy.to = y;
+      hw.v = hw.to = hh.v = hh.to = 34;
+      hr.v = hr.to = 17;
+      press.v = press.to = 1;
+      dotScale.v = dotScale.to = 1;
+      lastX = x;
+      lastY = y;
+      speed = 0;
+    };
+    // The page stopped seeing the pointer: a file picker or other dialog
+    // opened, the window or tab lost focus, or the pointer left the window.
+    // The real pointer may be anywhere when it comes back, so hide the halo
+    // now and bring it back exactly where the pointer next appears.
+    let lost = false;
+    const lose = () => {
+      lost = true;
+      down = false;
+      root.classList.remove('is-on');
+      enter(null, 'free');
+    };
+
     const onMove = (e: PointerEvent) => {
       if (e.pointerType !== 'mouse' && e.pointerType !== 'pen') return;
       px = e.clientX;
       py = e.clientY;
-      if (!seen) {
+      if (!seen || lost) {
         seen = true;
-        hx.v = hx.to = px;
-        hy.v = hy.to = py;
+        lost = false;
+        jumpTo(px, py);
         root.classList.add('is-on');
       }
       const p = pick(e.target);
@@ -135,11 +161,22 @@ export function WebCursor() {
     const onUp = () => {
       down = false;
     };
-    const onLeave = () => root.classList.remove('is-on');
-    const onEnter = () => seen && root.classList.add('is-on');
+    const onLeave = () => lose();
+    const onEnter = () => {
+      /* shown again on the next move, exactly under the pointer */
+    };
+    const onBlur = () => lose();
+    const onHidden = () => {
+      if (document.visibilityState === 'hidden') lose();
+    };
+    // Choosing a file: the picker takes over before (and sometimes without) a blur.
+    const onPick = (e: Event) => {
+      const t = e.target;
+      if (t instanceof HTMLInputElement && t.type === 'file') lose();
+    };
     // Scrolling moves things under a still pointer: look again.
     const onScroll = () => {
-      if (!seen) return;
+      if (!seen || lost) return;
       const p = pick(document.elementFromPoint(px, py));
       enter(p.el, p.kind);
     };
@@ -150,6 +187,10 @@ export function WebCursor() {
     addEventListener('scroll', onScroll, { passive: true, capture: true });
     document.documentElement.addEventListener('pointerleave', onLeave);
     document.documentElement.addEventListener('pointerenter', onEnter);
+    addEventListener('blur', onBlur);
+    document.addEventListener('visibilitychange', onHidden);
+    document.addEventListener('click', onPick, true);
+    document.addEventListener('change', onPick, true);
 
     let raf = 0;
     let prev = performance.now();
@@ -263,6 +304,10 @@ export function WebCursor() {
       removeEventListener('scroll', onScroll, { capture: true });
       document.documentElement.removeEventListener('pointerleave', onLeave);
       document.documentElement.removeEventListener('pointerenter', onEnter);
+      removeEventListener('blur', onBlur);
+      document.removeEventListener('visibilitychange', onHidden);
+      document.removeEventListener('click', onPick, true);
+      document.removeEventListener('change', onPick, true);
       document.documentElement.classList.remove('wc-on');
       for (const l of lifts) {
         l.el.style.translate = '';
