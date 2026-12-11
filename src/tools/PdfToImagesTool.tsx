@@ -12,6 +12,7 @@ import { ResultView } from '../components/ResultView';
 import { FileHeader, Workspace } from '../components/Workspace';
 import { useJob, useObjectUrl, type LoadedPdf } from '../components/hooks';
 import { Button, Field, IconButton, Notice, Segmented, Slider, cx, inputClass } from '../components/ui';
+import { WEB_BUILD } from '../lib/edition';
 
 export default function PdfToImagesTool() {
   const [file, setFile] = useState<File | null>(null);
@@ -118,8 +119,18 @@ function Converter({ doc, onClear }: { doc: LoadedPdf; onClear: () => void }) {
               ]}
             />
             {which === 'some' && (
-              <Field label="Pages" htmlFor="img-range">
-                <input id="img-range" value={range} onChange={(e) => setRange(e.target.value)} className={cx(inputClass, 'num text-sm')} />
+              <Field
+                label="Pages"
+                htmlFor="img-range"
+                hint={WEB_BUILD ? <>Page numbers with commas, and a dash for a run: 1-3, 5, 8- (8 to the end). Pages left out are dimmed.</> : undefined}
+              >
+                <input
+                  id="img-range"
+                  value={range}
+                  onChange={(e) => setRange(e.target.value)}
+                  placeholder={WEB_BUILD ? 'e.g. 1-3, 5' : undefined}
+                  className={cx(inputClass, 'num text-sm')}
+                />
               </Field>
             )}
             {which === 'some' && parsed.errors[0] && <Notice tone="error">{parsed.errors[0]}</Notice>}

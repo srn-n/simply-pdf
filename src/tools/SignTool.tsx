@@ -9,6 +9,7 @@ import { FileHeader, Workspace } from '../components/Workspace';
 import { DrawPad, TypePad, UploadPad, type Signature } from '../components/SignaturePad';
 import { getThumb, useElementWidth, useJob, type LoadedPdf } from '../components/hooks';
 import { Button, IconButton, Notice, Segmented, Sheet } from '../components/ui';
+import { WEB_BUILD } from '../lib/edition';
 
 export default function SignTool() {
   const [file, setFile] = useState<File | null>(null);
@@ -92,6 +93,12 @@ function SignWorkspace({ doc, onClear }: { doc: LoadedPdf; onClear: () => void }
               <ChevronRight className="size-5" />
             </IconButton>
           </div>
+          {WEB_BUILD && !boxes[page] && (
+            <p className="px-1 text-center text-xs leading-relaxed text-ink-3">
+              {doc.pages > 1 ? 'Use the arrows to go to the page you want to sign. ' : ''}
+              {sig ? `Then press Place on page ${page + 1} and drag the signature where it goes.` : 'First make your signature on the right.'}
+            </p>
+          )}
         </>
       }
       side={

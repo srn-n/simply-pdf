@@ -86,7 +86,7 @@ function Tools() {
                   <li key={t.id}>
                     <Link
                       to={`/${t.slug}`}
-                      className="press-soft group flex items-start gap-3.5 rounded-2xl p-3 transition-colors hover:bg-sheet focus-visible:bg-sheet"
+                      className="press-soft wc-plain group flex items-start gap-3.5 rounded-2xl p-3 transition-colors hover:bg-sheet focus-visible:bg-sheet"
                     >
                       <span className="tile flex size-11 shrink-0 items-center justify-center rounded-[14px] bg-tile text-ink shadow-[inset_0_1px_0_rgb(255_255_255/0.35)] transition-transform duration-300 ease-spring group-hover:-rotate-3">
                         <ToolIcon name={t.icon} className="size-5" />

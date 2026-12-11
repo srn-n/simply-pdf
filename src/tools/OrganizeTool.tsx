@@ -9,6 +9,7 @@ import { ResultView } from '../components/ResultView';
 import { FileHeader, Workspace } from '../components/Workspace';
 import { useJob, type LoadedPdf } from '../components/hooks';
 import { Button, IconButton, Notice, cx } from '../components/ui';
+import { tapWord } from '../lib/edition';
 
 interface Card {
   key: number;
@@ -141,7 +142,7 @@ function OrganizeWorkspace({ doc, variant, onClear }: { doc: LoadedPdf; variant:
             </Button>
           </div>
           <p className="px-1 text-xs text-ink-3">
-            {variant === 'organize' ? 'Hold the grip to drag a page, or use the arrows. ' : 'Tap a page to turn it. '}
+            {variant === 'organize' ? 'Hold the grip to drag a page, or use the arrows. ' : `${tapWord()} a page to turn it. `}
             Nothing changes until you save.
           </p>
           <ol className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-4">

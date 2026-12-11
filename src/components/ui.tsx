@@ -1,5 +1,6 @@
-import { forwardRef, useId, type ButtonHTMLAttributes, type ReactNode } from 'react';
+import { forwardRef, useId, useRef, type ButtonHTMLAttributes, type ReactNode } from 'react';
 import { LoaderCircle } from 'lucide-react';
+import { WEB_BUILD } from '../lib/edition';
 
 export function cx(...parts: (string | false | null | undefined)[]) {
   return parts.filter(Boolean).join(' ');
@@ -93,6 +94,9 @@ export function Segmented<T extends string>({
   label: string;
   className?: string;
 }) {
+  // Website: a switch whose thumb slides. The Android app keeps the one below
+  // (WEB_BUILD is false there, so WebSegmented is left out of it).
+  if (WEB_BUILD) return <WebSegmented value={value} options={options} onChange={onChange} label={label} className={className} />;
   return (
     <div role="radiogroup" aria-label={label} className={cx('flex rounded-full bg-sunk p-1', className)}>
       {options.map((o) => {
@@ -108,6 +112,53 @@ export function Segmented<T extends string>({
               'press min-h-9 flex-1 rounded-full px-3 text-[13px] font-semibold',
               active ? 'bg-sheet text-ink shadow-sheet' : 'text-ink-2 hover:text-ink',
             )}
+          >
+            {o.label}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+/** Website: the white thumb slides to the chosen option and stretches on the way. */
+function WebSegmented<T extends string>({
+  value,
+  options,
+  onChange,
+  label,
+  className,
+}: {
+  value: T;
+  options: { value: T; label: string; hint?: string }[];
+  onChange: (v: T) => void;
+  label: string;
+  className?: string;
+}) {
+  // Stretch only once the choice has changed, not when the switch first appears.
+  const first = useRef(value);
+  const moved = useRef(false);
+  if (value !== first.current) moved.current = true;
+  const index = Math.max(0, options.findIndex((o) => o.value === value));
+  return (
+    <div role="radiogroup" aria-label={label} className={cx('relative flex rounded-full bg-sunk p-1', className)}>
+      <span
+        aria-hidden
+        className={cx('seg-thumb', moved.current && 'is-moved')}
+        style={{ width: `calc((100% - 0.5rem) / ${options.length})`, transform: `translateX(${index * 100}%)` }}
+      >
+        <span key={index} />
+      </span>
+      {options.map((o) => {
+        const active = o.value === value;
+        return (
+          <button
+            key={o.value}
+            role="radio"
+            aria-checked={active}
+            title={o.hint}
+            onClick={() => onChange(o.value)}
+            className={cx('press wc-plain relative z-10 min-h-9 flex-1 rounded-full px-3 text-[13px] font-semibold', active ? 'text-ink' : 'text-ink-2 hover:text-ink')}
           >
             {o.label}
           </button>

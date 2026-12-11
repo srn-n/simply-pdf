@@ -11,6 +11,7 @@ import { FileHeader, Workspace } from '../components/Workspace';
 import { useJob, type LoadedPdf } from '../components/hooks';
 import { Button, Field, Notice, Segmented, Switch, cx, inputClass } from '../components/ui';
 import { baseName } from '../lib/pdf/engine';
+import { tapWord } from '../lib/edition';
 
 export default function SplitTool() {
   const [file, setFile] = useState<File | null>(null);
@@ -74,7 +75,7 @@ function SplitWorkspace({ doc, onClear }: { doc: LoadedPdf; onClear: () => void 
       main={
         <>
           <FileHeader file={doc.file} pages={doc.pages} onClear={onClear} />
-          <p className="px-1 text-xs text-ink-3">Tap pages to choose them.</p>
+          <p className="px-1 text-xs text-ink-3">{tapWord()} pages to choose them.</p>
           <div className="grid grid-cols-3 gap-3 sm:grid-cols-4 xl:grid-cols-5">
             {Array.from({ length: doc.pages }, (_, i) => {
               const on = mode === 'ranges' ? selected.has(i) : true;

@@ -8,6 +8,7 @@ import { ResultView } from '../components/ResultView';
 import { FileHeader, Workspace } from '../components/Workspace';
 import { useJob, type LoadedPdf } from '../components/hooks';
 import { Button, Field, Segmented, Switch, cx, inputClass } from '../components/ui';
+import { tapWord } from '../lib/edition';
 
 const FORMATS = [
   { value: '{n}', label: '1' },
@@ -114,7 +115,7 @@ function NumbersWorkspace({ doc, onClear }: { doc: LoadedPdf; onClear: () => voi
             )}
           />
           <div className="flex items-center justify-center gap-2 text-xs text-ink-3">
-            <span>Tap a dot to move the numbers.</span>
+            <span>{tapWord()} a dot to move the numbers.</span>
             {doc.pages > 1 && (
               <button className="font-semibold text-ink underline underline-offset-2" onClick={() => setPreviewPage((p) => (p % Math.min(doc.pages, 3)) + 1)}>
                 Preview page {(previewPage % Math.min(doc.pages, 3)) + 1}

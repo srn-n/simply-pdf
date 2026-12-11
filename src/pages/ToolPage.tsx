@@ -1,10 +1,9 @@
 import { Suspense, lazy, type ComponentType } from 'react';
 import { ShieldCheck } from 'lucide-react';
-import { SECTIONS, TOOLS, type Tool, type ToolId } from '../tools/registry';
-import { Link } from '../components/Shell';
-import { cx } from '../components/ui';
+import { type Tool, type ToolId } from '../tools/registry';
 import { ToolIcon } from '../components/icons';
 import { Loading } from '../components/Workspace';
+import { readyTool } from '../web/preload';
 
 const OrganizeTool = () => import('../tools/OrganizeTool');
 const RotateTool = lazy(async () => {
@@ -93,13 +92,17 @@ function ToolHelp({ tool }: { tool: Tool }) {
 }
 
 /**
- * Website only: on a desktop the tool sits next to a list of every tool, and
- * its help is shown open below it. On a phone browser it looks like the app.
+ * Website only: on a desktop the tool's help is shown open below it, and the
+ * list of every tool sits beside it (web/ToolRail). On a phone browser it looks
+ * like the app.
  */
 function WebToolPage({ tool, Component }: { tool: Tool; Component: ComponentType }) {
+  // Already loaded in the background: render it straight away, no loading card.
+  const Tool = readyTool(tool.id) ?? Component;
   return (
-    <div className="mx-auto max-w-[1240px] px-4 sm:px-6 lg:grid lg:grid-cols-[13.5rem_minmax(0,1fr)] lg:gap-12 lg:px-10">
-      <ToolRail current={tool.id} />
+    // The tool list beside it lives in the website layout (web/ToolRail), so it
+    // stays put, and its highlight slides, while the page changes.
+    <div className="px-4 sm:px-6 lg:px-0">
       <div className="min-w-0">
         <header className="pt-4 pb-5 lg:pt-10 lg:pb-8">
           <div className="flex items-start gap-4">
@@ -117,7 +120,7 @@ function WebToolPage({ tool, Component }: { tool: Tool; Component: ComponentType
         </header>
 
         <Suspense fallback={<Loading label="Getting the tool ready…" />}>
-          <Component key={tool.id} />
+          <Tool key={tool.id} />
         </Suspense>
 
         <div className="lg:hidden">
@@ -126,41 +129,6 @@ function WebToolPage({ tool, Component }: { tool: Tool; Component: ComponentType
         <WebToolHelp tool={tool} />
       </div>
     </div>
-  );
-}
-
-/** Every tool, grouped, so switching tools on a desktop is one click. */
-function ToolRail({ current }: { current: ToolId }) {
-  return (
-    <nav aria-label="All tools" className="hidden lg:block">
-      <div className="sticky top-16 max-h-[calc(100svh-4rem)] space-y-5 overflow-y-auto py-10 pr-2">
-        {SECTIONS.map((s) => (
-          <div key={s.id}>
-            <p className="px-3 pb-1.5 text-[12px] font-semibold text-ink-3">{s.label}</p>
-            <ul>
-              {TOOLS.filter((t) => t.section === s.id).map((t) => {
-                const on = t.id === current;
-                return (
-                  <li key={t.id}>
-                    <Link
-                      to={`/${t.slug}`}
-                      aria-current={on ? 'page' : undefined}
-                      className={cx(
-                        'flex items-center gap-2.5 rounded-xl px-3 py-2 text-[14px] transition-colors',
-                        on ? 'bg-ink font-semibold text-paper' : 'text-ink-2 hover:bg-sunk hover:text-ink',
-                      )}
-                    >
-                      <ToolIcon name={t.icon} className="size-4 shrink-0" />
-                      <span className="truncate">{t.name}</span>
-                    </Link>
-                  </li>
-                );
-              })}
-            </ul>
-          </div>
-        ))}
-      </div>
-    </nav>
   );
 }
 

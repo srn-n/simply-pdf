@@ -1153,3 +1153,160 @@ body::after {
     transform: scaleX(1);
   }
 }
+
+/* The morphing pointer (src/web/WebCursor.tsx). Only added on the website,
+ * with a mouse or trackpad. The system pointer stays wherever precision
+ * matters: typing, drawing, dragging and resizing. */
+html.wc-on body,
+html.wc-on body :not(:where(input, textarea, select, [contenteditable='true'], canvas, .touch-none, .touch-none *, .cursor-move, .cursor-move *, .cursor-grab, .cursor-grab *, .cursor-nwse-resize, .cursor-nwse-resize *)) {
+  cursor: none !important;
+}
+.wc {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 200ms ease;
+}
+.wc.is-on {
+  opacity: 1;
+}
+.wc-halo,
+.wc-dot {
+  position: absolute;
+  top: 0;
+  left: 0;
+  will-change: transform;
+}
+.wc-halo {
+  box-sizing: border-box;
+  border: 1.5px solid color-mix(in srgb, var(--ink) 30%, transparent);
+  background: color-mix(in srgb, var(--ink) 5%, transparent);
+  transition:
+    background-color 220ms ease,
+    border-color 220ms ease,
+    box-shadow 220ms ease,
+    opacity 160ms ease;
+}
+/* Over a control: a soft tinted shape around it, like a highlight behind it. */
+.wc[data-mode='morph'] .wc-halo {
+  border-color: color-mix(in srgb, var(--ink) 12%, transparent);
+  background: color-mix(in srgb, var(--ink) 7%, transparent);
+  box-shadow: 0 6px 22px -8px color-mix(in srgb, var(--ink) 35%, transparent);
+  mix-blend-mode: multiply;
+}
+[data-scheme='dark'] .wc[data-mode='morph'] .wc-halo {
+  background: color-mix(in srgb, var(--ink) 10%, transparent);
+  mix-blend-mode: screen;
+}
+.wc[data-mode='lift'] .wc-halo {
+  background: color-mix(in srgb, var(--ink) 4%, transparent);
+  border-color: color-mix(in srgb, var(--ink) 22%, transparent);
+}
+.wc[data-mode='native'] .wc-halo {
+  opacity: 0;
+}
+.wc-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--ink);
+  box-shadow: 0 0 0 1.5px var(--paper);
+}
+/* Header navigation: the active pill slides between items and stretches on
+ * the way, like the tab bar in the app. */
+.nav-bubble {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  transition:
+    transform 560ms var(--spring),
+    width 560ms var(--spring),
+    opacity 200ms ease;
+}
+.nav-bubble.is-still {
+  transition: none;
+}
+.nav-bubble > span {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--ink);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.2);
+  animation: blob-stretch 520ms var(--ease-out);
+}
+.nav-bubble.is-still > span {
+  animation: none;
+}
+.nav-link {
+  transition: color 140ms ease;
+}
+/* The new current item turns light as the dark pill arrives, not before. */
+.nav-link[aria-current] {
+  transition: color 140ms ease 40ms;
+}
+/* With the morphing pointer, its outline is the hover highlight: no second tint underneath. */
+html.wc-on .wc-plain:hover {
+  background-color: transparent;
+}
+/* Without the morphing pointer (Motion: Still, keyboard users), hover is a plain tint. */
+html:not(.wc-on) .nav-link:not([aria-current]):hover {
+  background: var(--sunk);
+}
+
+/* The tool list's highlight (src/web/ToolRail.tsx): slides between tools. */
+.rail-bubble {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transition:
+    transform 560ms var(--spring),
+    width 560ms var(--spring),
+    height 560ms var(--spring),
+    opacity 200ms ease;
+}
+.rail-bubble.is-still {
+  transition: none;
+}
+.rail-bubble > span {
+  display: block;
+  height: 100%;
+  border-radius: 0.75rem;
+  background: var(--ink);
+  animation: blob-stretch-y 520ms var(--ease-out);
+}
+.rail-bubble.is-still > span {
+  animation: none;
+}
+@keyframes blob-stretch-y {
+  0% {
+    scale: 1 1;
+  }
+  40% {
+    scale: 0.94 1.3;
+  }
+  100% {
+    scale: 1 1;
+  }
+}
+
+/* Website switches (Segmented): the white thumb slides between options. */
+.seg-thumb {
+  position: absolute;
+  top: 0.25rem;
+  bottom: 0.25rem;
+  left: 0.25rem;
+  transition: transform 520ms var(--spring);
+}
+.seg-thumb > span {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--sheet);
+  box-shadow: var(--shadow);
+}
+.seg-thumb.is-moved > span {
+  animation: blob-stretch 480ms var(--ease-out);
+}

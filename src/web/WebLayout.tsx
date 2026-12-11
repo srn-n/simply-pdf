@@ -4,7 +4,7 @@
  * the app (the same tab bar); from 1024 px wide it becomes a desktop site with
  * header navigation, a wide home page and a footer.
  */
-import { Suspense, lazy, type ReactNode } from 'react';
+import { Suspense, lazy, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { ArrowLeft } from 'lucide-react';
 import { goBack, type Route } from '../lib/router';
 import { THEMES, resolvedTheme, updateSettings, useSettings } from '../lib/store';
@@ -15,10 +15,16 @@ import { Logo } from '../components/icons';
 import { cx } from '../components/ui';
 import ToolPage from '../pages/ToolPage';
 import WebHome from './WebHome';
+import { WebCursor } from './WebCursor';
+import { ToolRail } from './ToolRail';
+import { preloadTools, readyPage } from './preload';
 
-const Recent = lazy(() => import('../pages/Recent'));
-const Settings = lazy(() => import('../pages/Settings'));
-const Privacy = lazy(() => import('../pages/Privacy'));
+// The pages behind the header links. They're preloaded once the site is idle
+// (preload.tsx), and then rendered straight away: no blank moment while a
+// chunk loads, no footer jumping up. These are the same chunks the app uses.
+const LazyRecent = lazy(() => import('../pages/Recent'));
+const LazySettings = lazy(() => import('../pages/Settings'));
+const LazyPrivacy = lazy(() => import('../pages/Privacy'));
 
 export function WebLayout({
   route,
@@ -36,6 +42,12 @@ export function WebLayout({
   notFound: ReactNode;
 }) {
   const showTabs = route.name === 'home' || route.name === 'recent' || route.name === 'settings';
+  useEffect(() => {
+    preloadTools();
+  }, []);
+  const Recent = readyPage('recent') ?? LazyRecent;
+  const Settings = readyPage('settings') ?? LazySettings;
+  const Privacy = readyPage('privacy') ?? LazyPrivacy;
   return (
     <>
       <div className="ambient" aria-hidden>
@@ -44,24 +56,37 @@ export function WebLayout({
         <i />
       </div>
       <WebHeader route={route} />
-      <main id="main" key={screen} className={`${back ? '' : 'enter '}relative min-h-[70vh]`}>
-        <ErrorBoundary key={screen}>
-          <Suspense fallback={<div className="min-h-[60vh]" />}>
-            {route.name === 'home' && <WebHome />}
-            {route.name === 'tool' && <ToolPage tool={route.tool} web />}
-            {route.name === 'recent' && <Recent />}
-            {route.name === 'settings' && <Settings />}
-            {route.name === 'privacy' && <Privacy />}
-            {route.name === 'not-found' && notFound}
-          </Suspense>
-        </ErrorBoundary>
-      </main>
+      {route.name === 'tool' ? (
+        // Tool pages: the tool list stays mounted beside the page, so moving
+        // between tools only replaces the page and the list's highlight slides.
+        <div className="mx-auto max-w-[1240px] lg:grid lg:grid-cols-[13.5rem_minmax(0,1fr)] lg:gap-12 lg:px-10">
+          <ToolRail current={route.tool.id} />
+          <main id="main" key={screen} className={`${back ? '' : 'enter '}relative min-h-[70vh] min-w-0`}>
+            <ErrorBoundary key={screen}>
+              <ToolPage tool={route.tool} web />
+            </ErrorBoundary>
+          </main>
+        </div>
+      ) : (
+        <main id="main" key={screen} className={`${back ? '' : 'enter '}relative min-h-[70vh]`}>
+          <ErrorBoundary key={screen}>
+            <Suspense fallback={<div className="min-h-[60vh]" />}>
+              {route.name === 'home' && <WebHome />}
+              {route.name === 'recent' && <Recent />}
+              {route.name === 'settings' && <Settings />}
+              {route.name === 'privacy' && <Privacy />}
+              {route.name === 'not-found' && notFound}
+            </Suspense>
+          </ErrorBoundary>
+        </main>
+      )}
       <WebFooter />
       {/* Phone browsers keep the app's tab bar; desktops use the header. */}
       <div className="lg:hidden">
         <TabBar route={route} hidden={!showTabs} />
       </div>
       <Toasts />
+      <WebCursor />
       {splash && <Splash onDone={onSplashDone} />}
     </>
   );
@@ -89,22 +114,7 @@ function WebHeader({ route }: { route: Route }) {
           <span className="text-[17px] font-bold tracking-tight">Simply PDF</span>
         </Link>
         <nav aria-label="Main" className="ml-auto hidden items-center gap-1 lg:flex">
-          {NAV.map((n) => {
-            const on = n.match(route);
-            return (
-              <Link
-                key={n.to}
-                to={n.to}
-                aria-current={on ? 'page' : undefined}
-                className={cx(
-                  'press rounded-full px-4 py-2 text-[14px] font-semibold transition-colors',
-                  on ? 'bg-ink text-paper' : 'text-ink-2 hover:bg-sunk hover:text-ink',
-                )}
-              >
-                {n.label}
-              </Link>
-            );
-          })}
+          <NavPills route={route} />
           <span className="mx-2 h-6 w-px bg-rule" aria-hidden />
           <ThemeToggle />
         </nav>
@@ -113,6 +123,66 @@ function WebHeader({ route }: { route: Route }) {
         </div>
       </div>
     </header>
+  );
+}
+
+/**
+ * The four header links. The dark pill marking the current page slides to the
+ * next one and stretches on the way, instead of jumping.
+ */
+function NavPills({ route }: { route: Route }) {
+  const wrap = useRef<HTMLDivElement>(null);
+  const active = NAV.findIndex((n) => n.match(route));
+  const [box, setBox] = useState<{ x: number; w: number } | null>(null);
+  const [moves, setMoves] = useState(0);
+  const first = useRef(true);
+
+  useLayoutEffect(() => {
+    const measure = () => {
+      const el = active >= 0 ? wrap.current?.querySelectorAll<HTMLAnchorElement>('a.nav-link')[active] : undefined;
+      setBox(el ? { x: el.offsetLeft, w: el.offsetWidth } : null);
+    };
+    measure();
+    // Fonts finishing loading or a zoom change the widths: follow them, without animating.
+    const ro = new ResizeObserver(() => {
+      first.current = true;
+      measure();
+    });
+    if (wrap.current) ro.observe(wrap.current);
+    return () => ro.disconnect();
+  }, [active]);
+
+  useLayoutEffect(() => {
+    if (first.current) {
+      first.current = false;
+      return;
+    }
+    setMoves((m) => m + 1);
+  }, [active]);
+
+  return (
+    <div ref={wrap} className="relative flex items-center gap-1">
+      <span
+        aria-hidden
+        className={cx('nav-bubble', moves === 0 && 'is-still')}
+        style={{ transform: `translateX(${box?.x ?? 0}px)`, width: box?.w ?? 0, opacity: box ? 1 : 0 }}
+      >
+        <span key={moves} />
+      </span>
+      {NAV.map((n, i) => {
+        const on = i === active;
+        return (
+          <Link
+            key={n.to}
+            to={n.to}
+            aria-current={on ? 'page' : undefined}
+            className={cx('nav-link press relative z-10 rounded-full px-4 py-2 text-[14px] font-semibold', on ? 'text-paper' : 'text-ink-2 hover:text-ink')}
+          >
+            {n.label}
+          </Link>
+        );
+      })}
+    </div>
   );
 }
 
