@@ -51,6 +51,11 @@ The owner noticed that after choosing a file, the pointer's circle was still whe
 - The circle now hides whenever the page loses the pointer: a file picker or other dialog opens, the window or tab loses focus, or the pointer leaves the window.
 - On the next mouse movement it reappears exactly under the pointer, fading in, with no glide and no leftover stretch.
 - Checked in a browser: hidden while the picker is open, then the first frame after moving lands at the new position.
+- **Second fix:** the first version still glided on the owner's PC. After a dialog or a page change, Chrome sends a made-up pointer move at the last place it saw the pointer (where he clicked), with zero movement. That brought the circle back at the old spot, and the next real move then glided it across.
+  - Made-up moves with no movement are now ignored while the circle is hidden.
+  - A click with no move first also brings the circle back, under the pointer.
+  - A sudden far jump after a pause in events makes the circle appear there instead of gliding.
+  - Checked by replaying that exact sequence: hidden after the made-up move, then every frame after the real move is at the new position.
 
 ## Website, app or both?
 

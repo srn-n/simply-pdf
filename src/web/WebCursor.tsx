@@ -135,6 +135,7 @@ export function WebCursor() {
     // The real pointer may be anywhere when it comes back, so hide the halo
     // now and bring it back exactly where the pointer next appears.
     let lost = false;
+    let lastMoveT = 0;
     const lose = () => {
       lost = true;
       down = false;
@@ -142,21 +143,41 @@ export function WebCursor() {
       enter(null, 'free');
     };
 
+    // Bring the halo back exactly under the pointer.
+    const appear = (x: number, y: number) => {
+      seen = true;
+      lost = false;
+      jumpTo(x, y);
+      root.classList.add('is-on');
+    };
     const onMove = (e: PointerEvent) => {
       if (e.pointerType !== 'mouse' && e.pointerType !== 'pen') return;
+      const now = performance.now();
+      const gap = now - lastMoveT;
+      lastMoveT = now;
+      // After a dialog or a page change, Chrome sends a made-up move at the
+      // last place it saw the pointer (where you clicked), with no movement.
+      // The real pointer is somewhere else by then: wait for a real move.
+      if (lost && e.movementX === 0 && e.movementY === 0) return;
+      const far = Math.hypot(e.clientX - px, e.clientY - py) > 80;
       px = e.clientX;
       py = e.clientY;
-      if (!seen || lost) {
-        seen = true;
-        lost = false;
-        jumpTo(px, py);
-        root.classList.add('is-on');
-      }
+      // First sight, back after being lost, or a sudden leap after a pause in
+      // events: appear right there instead of gliding across the page.
+      if (!seen || lost || (far && gap > 150)) appear(px, py);
       const p = pick(e.target);
       enter(p.el, p.kind);
     };
-    const onDown = () => {
+    const onDown = (e: PointerEvent) => {
       down = true;
+      // A click without a move first (e.g. right after a file was chosen).
+      if ((lost || !seen) && (e.pointerType === 'mouse' || e.pointerType === 'pen')) {
+        px = e.clientX;
+        py = e.clientY;
+        appear(px, py);
+        const p = pick(e.target);
+        enter(p.el, p.kind);
+      }
     };
     const onUp = () => {
       down = false;
