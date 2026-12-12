@@ -6,13 +6,28 @@ name: Android build
 #   - SHA256SUMS.txt                  check the files arrived intact
 # The upload key never touches GitHub: the bundle is built unsigned.
 #
-# Runs only when started by hand (Actions → Android build → Run workflow), or
-# when a v* tag is pushed. Never on ordinary pushes: Actions minutes on a
-# private repo are limited. One run takes about 6-8 minutes.
+# Runs on every push to main that changes the app or the web code it is built
+# from (same as Islam Everyday and Bouncy Calculator), on a v* tag, or by hand
+# (Actions -> Android build -> Run workflow). Docs-only pushes don't trigger it.
+# The repo is public, so these runs don't use up Actions minutes.
+# One run takes about 6-8 minutes.
 on:
-  workflow_dispatch:
   push:
+    branches: [main]
     tags: ['v*']
+    paths:
+      - 'src/**'
+      - 'public/**'
+      - 'index.html'
+      - 'package.json'
+      - 'package-lock.json'
+      - 'vite.config.ts'
+      - 'csp.config.ts'
+      - 'capacitor.config.ts'
+      - 'scripts/**'
+      - 'android/**'
+      - '.github/workflows/android.yml'
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -51,7 +66,8 @@ jobs:
 
       - name: Build the debug APK and the unsigned release bundle
         working-directory: android
-        run: ./gradlew --no-daemon assembleDebug bundleRelease
+        # 'bash' because gradlew is committed from Windows without its executable flag.
+        run: bash ./gradlew --no-daemon assembleDebug bundleRelease
 
       - name: Collect the files
         run: |

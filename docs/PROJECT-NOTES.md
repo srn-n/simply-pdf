@@ -31,7 +31,8 @@ No accounts, no ads, no tracking, no guesswork:
 
 - 2026-11-23: `AGENTS.md` is local-only (git-ignored). It's the owner's choice, from a Notion task.
 - 2026-11-26: the web and Android projects were merged into this one repo, web first. The app's screens, animations and behaviour are unchanged. See `docs/changes/2026-11-26-web-and-app-in-one-repo.md`.
-- GitHub Actions minutes are limited on a private repo. The only workflow (`android.yml`) runs by hand or on a `v*` tag; the website is built by Vercel, not Actions.
+- The only workflow (`android.yml`) runs on pushes to main that touch the app or web code, on a `v*` tag, or by hand; docs-only pushes skip it. The repo is public, so it doesn't use up Actions minutes. The website is built by Vercel, not Actions.
+- 2026-12-12: the flow for the app is web code first, then the workflow builds the app. After the owner pushes, **Android build** runs by itself; the agent checks the artifact and puts the APK/AAB in `SimplyPDFApp\release\<date>\`. The owner signs the AAB.
 
 ## Open items
 
