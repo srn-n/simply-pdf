@@ -36,7 +36,7 @@ npm run cap:open       # open android/ in Android Studio
 
 The code works out at runtime whether it's in the app or a browser (`isNative` in `src/lib/platform.ts`). The app saves to Documents › Simply PDF and uses Android's share sheet; the website downloads files and uses the browser's share sheet. `npm run build:android` keeps the app's own page policy and leaves out the website-only parts (service worker, install manifest, link-preview tags).
 
-**Builds on GitHub:** Actions → **Android build** → Run workflow (or push a `v*` tag). The run's artifact `simply-pdf-android` holds a debug APK for testing on a phone, an **unsigned** release AAB, and `SHA256SUMS.txt`. Sign the AAB with the upload key on your own PC before uploading it to Google Play. The key is never stored in GitHub.
+**Builds on GitHub:** Actions → **Android build** → Run workflow (or push a `v*` tag). The run's artifact `simply-pdf-android` holds `SimplyPDF-<version>.apk` for testing on a phone, an **unsigned** release AAB, and `SHA256SUMS.txt`. Sign the AAB with the upload key on your own PC before uploading it to Google Play. The key is never stored in GitHub.
 
 ## Deploy the website
 

@@ -1,9 +1,11 @@
 name: Android build
 
 # Builds the Android app from the same web code that runs on Vercel:
-#   - simply-pdf-debug.apk           install it straight on a phone to test
-#   - simply-pdf-release-unsigned.aab sign it on your PC, then upload to Google Play
-#   - SHA256SUMS.txt                  check the files arrived intact
+#   - SimplyPDF-<version>.apk          install it straight on a phone to test
+#   - SimplyPDF-<version>-unsigned.aab sign it on your PC, then upload to Google Play
+#   - SHA256SUMS.txt                   check the files arrived intact
+# File names never say "debug" (owner's rule). The APK is Gradle's assembleDebug
+# build because that is the one a phone installs without the upload key.
 # The upload key never touches GitHub: the bundle is built unsigned.
 #
 # Runs on every push to main that changes the app or the web code it is built
@@ -64,7 +66,7 @@ jobs:
           # The default asks for the retired 'tools' package and fails.
           packages: 'platform-tools platforms;android-36 build-tools;36.0.0'
 
-      - name: Build the debug APK and the unsigned release bundle
+      - name: Build the test APK and the unsigned release bundle
         working-directory: android
         # 'bash' because gradlew is committed from Windows without its executable flag.
         run: bash ./gradlew --no-daemon assembleDebug bundleRelease
@@ -72,8 +74,9 @@ jobs:
       - name: Collect the files
         run: |
           mkdir -p out
-          cp android/app/build/outputs/apk/debug/app-debug.apk out/simply-pdf-debug.apk
-          cp android/app/build/outputs/bundle/release/app-release.aab out/simply-pdf-release-unsigned.aab
+          VN=$(sed -n 's/.*versionName "\(.*\)".*/\1/p' android/app/build.gradle)
+          cp android/app/build/outputs/apk/debug/app-debug.apk "out/SimplyPDF-$VN.apk"
+          cp android/app/build/outputs/bundle/release/app-release.aab "out/SimplyPDF-$VN-unsigned.aab"
           (cd out && sha256sum * > SHA256SUMS.txt)
           ls -la out
 
