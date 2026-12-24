@@ -17,6 +17,7 @@ import ToolPage from '../pages/ToolPage';
 import WebHome from './WebHome';
 import { WebCursor } from './WebCursor';
 import { ToolRail } from './ToolRail';
+import { InstallButton } from './InstallButton';
 import { preloadTools, readyPage } from './preload';
 
 // The pages behind the header links. They're preloaded once the site is idle
@@ -42,9 +43,10 @@ export function WebLayout({
   notFound: ReactNode;
 }) {
   const showTabs = route.name === 'home' || route.name === 'recent' || route.name === 'settings';
+  // After the opening animation, so loading never makes it stutter.
   useEffect(() => {
-    preloadTools();
-  }, []);
+    if (!splash) preloadTools();
+  }, [splash]);
   const Recent = readyPage('recent') ?? LazyRecent;
   const Settings = readyPage('settings') ?? LazySettings;
   const Privacy = readyPage('privacy') ?? LazyPrivacy;
@@ -116,9 +118,9 @@ function WebHeader({ route }: { route: Route }) {
         <nav aria-label="Main" className="ml-auto hidden items-center gap-1 lg:flex">
           <NavPills route={route} />
           <span className="mx-2 h-6 w-px bg-rule" aria-hidden />
-          <ThemeToggle />
         </nav>
-        <div className="ml-auto lg:hidden">
+        <div className="ml-auto flex items-center gap-1.5 lg:ml-0">
+          <InstallButton variant="header" />
           <ThemeToggle />
         </div>
       </div>

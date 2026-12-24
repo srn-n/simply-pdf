@@ -38,10 +38,13 @@ public class AppThemePlugin extends Plugin {
         });
     }
 
-    /** The in-app launch animation has drawn its first frame: let the launch screen go. */
+    /**
+     * The page's first frame is ready. Answers when the launch screen starts to
+     * fade, which is when the page starts its launch animation.
+     */
     @PluginMethod
     public void ready(PluginCall call) {
-        ((MainActivity) getActivity()).markWebReady();
-        call.resolve();
+        MainActivity activity = (MainActivity) getActivity();
+        activity.runOnUiThread(() -> activity.markWebReady(call::resolve));
     }
 }

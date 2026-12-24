@@ -30,7 +30,7 @@ npm run preview        # serve the website build with the same headers as produc
 
 ```bash
 npm run build:android  # the app's copy of the web build (dist-android/), copied into android/
-npm run apk            # debug APK on a machine with the Android SDK
+npm run apk            # test APK on a machine with the Android SDK
 npm run cap:open       # open android/ in Android Studio
 ```
 

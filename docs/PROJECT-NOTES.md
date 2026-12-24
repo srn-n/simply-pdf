@@ -33,6 +33,8 @@ No accounts, no ads, no tracking, no guesswork:
 - 2026-11-26: the web and Android projects were merged into this one repo, web first. The app's screens, animations and behaviour are unchanged. See `docs/changes/2026-11-26-web-and-app-in-one-repo.md`.
 - The only workflow (`android.yml`) runs on pushes to main that touch the app or web code, on a `v*` tag, or by hand; docs-only pushes skip it. The repo is public, so it doesn't use up Actions minutes. The website is built by Vercel, not Actions.
 - 2026-12-12: the flow for the app is web code first, then the workflow builds the app. After the owner pushes, **Android build** runs by itself; the agent checks the artifact and puts the APK/AAB in `SimplyPDFApp\release\<date>\`. The owner signs the AAB.
+- 2026-12-24: the app's launch was rebuilt so nothing blank shows and the opening doesn't stutter, and the website got an Install button (PWA). See `docs/changes/2026-12-24-launch-and-web-install.md`.
+- The test APK is the `phoneTest` build: the release build, signed with a throwaway key that is new on every workflow run. Remove the previous test app from the phone before installing the next one.
 
 ## Open items
 

@@ -25,6 +25,7 @@
       the app mark on its dark tile, on the theme background. MainActivity
       keeps it up until the in-app launch animation has drawn its first frame,
       so the person sees launch screen -> animation with nothing in between.
+      values-v33/launch_theme.xml has the Android 13+ version of this style.
     -->
     <style name="AppTheme.NoActionBarLaunch" parent="Theme.SplashScreen.IconBackground">
         <item name="windowSplashScreenBackground">@color/launch_bg</item>

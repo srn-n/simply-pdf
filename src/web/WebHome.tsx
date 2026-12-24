@@ -9,6 +9,7 @@ import { PROMISES, SECTIONS, TOOLS } from '../tools/registry';
 import { Link } from '../components/Shell';
 import { QuickStart } from '../components/QuickStart';
 import { ToolIcon } from '../components/icons';
+import { InstallBand } from './InstallButton';
 
 // The promises draw their strike lines on the first visit only; coming back is instant.
 let visited = false;
@@ -23,6 +24,7 @@ export default function WebHome() {
     <div className={`mx-auto max-w-[1240px] px-4 pb-32 sm:px-6 lg:px-10 lg:pb-12${seen ? ' seen' : ''}`}>
       <Hero />
       <Tools />
+      <InstallBand />
     </div>
   );
 }

@@ -34,6 +34,15 @@ android {
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
         }
+        // The APK for testing on a phone: exactly the release build, signed with
+        // the machine's throwaway test key so a phone will install it. A debug
+        // build isn't used for this: Android runs those much slower, so the launch
+        // and the animations stutter in a way the Play Store version doesn't.
+        phoneTest {
+            initWith release
+            signingConfig signingConfigs.debug
+            matchingFallbacks = ['release']
+        }
     }
 }
 

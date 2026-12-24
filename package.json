@@ -12,7 +12,7 @@
     "lint": "tsc --noEmit",
     "test": "vitest run",
     "check": "npm run lint && npm run test",
-    "apk": "npm run build:android && cd android && ./gradlew assembleDebug",
+    "apk": "npm run build:android && cd android && ./gradlew assemblePhoneTest",
     "cap:open": "npx cap open android",
     "icons": "node scripts/make-icons.mjs"
   },

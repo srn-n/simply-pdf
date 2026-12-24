@@ -21,11 +21,12 @@ export function paintSystemChrome(background: string, dark: boolean, theme: stri
   });
 }
 
-let readySent = false;
-
-/** Let Android's launch screen go: the app has painted its first frame. */
-export function signalFirstFrame() {
-  if (!native() || readySent) return;
-  readySent = true;
-  AppTheme.ready().catch(() => {});
+/**
+ * The page's first frame is ready. Android waits until the WebView can really
+ * show it, fades its launch screen out, and answers as the fade begins.
+ * Resolves straight away in a browser.
+ */
+export function signalFirstFrame(): Promise<void> {
+  if (!native()) return Promise.resolve();
+  return AppTheme.ready().catch(() => {});
 }

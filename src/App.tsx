@@ -3,7 +3,7 @@ import { navKind, savedScroll, useRoute, type Route } from './lib/router';
 import { APP } from './tools/registry';
 import { ErrorBoundary, Link, TabBar, Toasts, TopBar } from './components/Shell';
 import { Splash, shouldShowSplash } from './components/Splash';
-import { signalFirstFrame } from './lib/native-theme';
+import { launchShown } from './lib/launch';
 import { isNative } from './lib/platform';
 import { WebLayout } from './web/WebLayout';
 import Home from './pages/Home';
@@ -18,7 +18,7 @@ const Privacy = lazy(loadPrivacy);
 
 // Fetch the other tabs' code once the app is idle, so switching to them never
 // shows an empty frame while it loads.
-if (typeof window !== 'undefined') {
+function warmTabs() {
   const warm = () => void Promise.all([loadRecent(), loadSettings(), loadPrivacy()]).catch(() => {});
   if ('requestIdleCallback' in window) requestIdleCallback(warm, { timeout: 4000 });
   else setTimeout(warm, 2500);
@@ -43,14 +43,17 @@ export default function App() {
   const route = useRoute();
   const [splash, setSplash] = useState(shouldShowSplash);
 
-  // First render is on screen (the launch animation or home): let Android drop
-  // its launch screen now, so there's never a blank or black frame between the
-  // two. A timer, not requestAnimationFrame: while Android holds its launch
-  // screen the WebView may not be producing frames at all.
+  // First render is done (the launch animation or home): let Android swap its
+  // launch screen for the page, with no blank or black frame between the two.
   useEffect(() => {
-    const t = window.setTimeout(signalFirstFrame, 60);
-    return () => window.clearTimeout(t);
+    void launchShown();
   }, []);
+
+  // Background loading waits until the launch animation is over: it would
+  // steal time from it.
+  useEffect(() => {
+    if (!splash) warmTabs();
+  }, [splash]);
 
   useEffect(() => {
     document.title = titleFor(route);

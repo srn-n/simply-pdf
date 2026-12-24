@@ -4,8 +4,10 @@ name: Android build
 #   - SimplyPDF-<version>.apk          install it straight on a phone to test
 #   - SimplyPDF-<version>-unsigned.aab sign it on your PC, then upload to Google Play
 #   - SHA256SUMS.txt                   check the files arrived intact
-# File names never say "debug" (owner's rule). The APK is Gradle's assembleDebug
-# build because that is the one a phone installs without the upload key.
+# File names never say "debug" (owner's rule). The APK is the release build signed
+# with the runner's throwaway test key (phoneTest in android/app/build.gradle), so
+# it runs as fast as the Play Store version. The key is new on every run: remove
+# the previous test app from the phone before installing the next one.
 # The upload key never touches GitHub: the bundle is built unsigned.
 #
 # Runs on every push to main that changes the app or the web code it is built
@@ -69,13 +71,13 @@ jobs:
       - name: Build the test APK and the unsigned release bundle
         working-directory: android
         # 'bash' because gradlew is committed from Windows without its executable flag.
-        run: bash ./gradlew --no-daemon assembleDebug bundleRelease
+        run: bash ./gradlew --no-daemon assemblePhoneTest bundleRelease
 
       - name: Collect the files
         run: |
           mkdir -p out
           VN=$(sed -n 's/.*versionName "\(.*\)".*/\1/p' android/app/build.gradle)
-          cp android/app/build/outputs/apk/debug/app-debug.apk "out/SimplyPDF-$VN.apk"
+          cp android/app/build/outputs/apk/phoneTest/app-phoneTest.apk "out/SimplyPDF-$VN.apk"
           cp android/app/build/outputs/bundle/release/app-release.aab "out/SimplyPDF-$VN-unsigned.aab"
           (cd out && sha256sum * > SHA256SUMS.txt)
           ls -la out

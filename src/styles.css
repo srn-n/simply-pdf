@@ -676,15 +676,24 @@ body::after {
   user-select: none;
   -webkit-user-select: none;
   overflow: hidden;
-  /* never trap anyone if the script fails */
-  animation: sp-failsafe 400ms ease 8s forwards;
+  /* Animate transform and opacity only in here, one movement per element.
+   * Anything else (visibility, filter, letter-spacing) drags the whole launch
+   * onto the main thread, and it stutters. */
 }
-@keyframes sp-failsafe {
-  to {
-    opacity: 0;
-    visibility: hidden;
-    pointer-events: none;
-  }
+/* Drawn paused; Splash.tsx adds .is-playing once the person can see it. */
+.splash:not(.is-playing) *,
+.splash:not(.is-playing) *::before,
+.splash:not(.is-playing) *::after {
+  animation-play-state: paused !important;
+}
+/* While it plays, the app behind isn't drawn, and its own loops (drifting
+ * colour, breathing icon) wait: hidden loops still cost a frame each. */
+:root[data-launch] #root > :not(.splash) {
+  visibility: hidden;
+}
+:root[data-launch] #root > :not(.splash),
+:root[data-launch] #root > :not(.splash) * {
+  animation-play-state: paused !important;
 }
 .splash.is-leaving {
   animation: sp-out 480ms var(--ease-io) forwards;
@@ -695,13 +704,11 @@ body::after {
 @keyframes sp-out {
   to {
     opacity: 0;
-    visibility: hidden;
   }
 }
 @keyframes sp-zoom {
   to {
     transform: scale(1.35);
-    filter: blur(8px);
   }
 }
 @keyframes sp-fade-up {
@@ -797,17 +804,39 @@ body::after {
   to {
     opacity: 0;
     transform: translateY(-18px) scale(0.92);
-    filter: blur(4px);
-    visibility: hidden;
   }
 }
 .sp-studio {
+  position: relative;
   font-size: clamp(24px, 7vw, 32px);
   font-weight: 650;
   letter-spacing: -0.02em;
   line-height: 1.1;
+}
+.sp-studio span {
+  display: inline-block;
   opacity: 0;
-  animation: sp-name-in 900ms var(--ease-out) 550ms forwards;
+  animation: sp-name-close 900ms var(--ease-out) 550ms forwards;
+}
+/* The name sharpens out of a blur: a blurred copy that fades away behind it. */
+.sp-studio::before {
+  content: attr(data-text);
+  position: absolute;
+  inset: 0 0 auto;
+  white-space: nowrap;
+  filter: blur(6px);
+  opacity: 0;
+  animation: sp-name-blur 900ms var(--ease-out) 550ms forwards;
+}
+@keyframes sp-name-close {
+  from {
+    opacity: 0;
+    transform: translateX(calc(var(--d) * 0.14em));
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }
 .sp-studio::after {
   content: '';
@@ -820,16 +849,12 @@ body::after {
   transform: scaleX(0);
   animation: sp-rule 700ms var(--ease-out) 900ms forwards;
 }
-@keyframes sp-name-in {
-  from {
-    opacity: 0;
-    letter-spacing: 0.12em;
-    filter: blur(6px);
+@keyframes sp-name-blur {
+  25% {
+    opacity: 0.6;
   }
   to {
-    opacity: 1;
-    letter-spacing: -0.02em;
-    filter: blur(0);
+    opacity: 0;
   }
 }
 @keyframes sp-rule {
@@ -900,9 +925,14 @@ body::after {
   gap: 9px;
   padding: 26px 20px;
   overflow: hidden;
-  animation:
-    sp-drop 720ms var(--spring) calc(var(--c) + 180ms) both,
-    thump 420ms var(--ease-out) calc(var(--c) + 1520ms);
+  animation: sp-drop 720ms var(--spring) calc(var(--c) + 180ms) both;
+}
+/* The top sheet jumps when the stamp lands. Its own wrapper: two movements on
+ * one element can't play on the graphics chip. */
+.sp-thump {
+  position: absolute;
+  inset: 0;
+  animation: thump 420ms var(--ease-out) calc(var(--c) + 1520ms);
 }
 @keyframes sp-in-left {
   from {
@@ -1050,33 +1080,15 @@ body::after {
   }
 }
 
-/* the counter */
-@property --sp-n {
-  syntax: '<integer>';
-  inherits: false;
-  initial-value: 0;
-}
+/* the counter (Splash.tsx changes the number); a fixed box, so it never moves the rest */
 .sp-count {
+  contain: content;
+  width: 6ch;
+  text-align: center;
   font-size: 12px;
   color: var(--ink-3);
   opacity: 0;
   animation: sp-fade-up 500ms var(--ease-out) calc(var(--c) + 300ms) forwards;
-}
-.sp-num {
-  --sp-n: 100;
-  counter-reset: n var(--sp-n);
-  animation: sp-count 1800ms cubic-bezier(0.45, 0.05, 0.2, 1) calc(var(--c) + 300ms) both;
-}
-.sp-num::after {
-  content: counter(n);
-}
-@keyframes sp-count {
-  from {
-    --sp-n: 0;
-  }
-  to {
-    --sp-n: 100;
-  }
 }
 
 /* footer: the promise and the skip hint */
@@ -1121,6 +1133,30 @@ body::after {
 /* ------------------------------------------------------------------------
  * Website only (src/web/). The Android app never uses these classes.
  * --------------------------------------------------------------------- */
+
+/* The install steps (src/web/InstallButton.tsx): a sheet from the bottom edge
+ * on phones, a card in the middle on larger screens. */
+.install-dim {
+  position: absolute;
+  inset: 0;
+  background: rgb(8 9 13 / 0.5);
+  animation: install-dim 200ms ease both;
+}
+.install-sheet {
+  padding-bottom: max(1.5rem, env(safe-area-inset-bottom));
+  animation: install-rise 460ms var(--spring) both;
+}
+@keyframes install-dim {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes install-rise {
+  from {
+    opacity: 0;
+    transform: translateY(40px) scale(0.98);
+  }
+}
 
 /* The four promises on the web home page: each word gets a red strike line
  * that draws across once, one after another, on the first visit. With motion

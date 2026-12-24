@@ -175,3 +175,34 @@ describe('theme colours agree everywhere Android or the page paints before React
     for (const m of ['apply', 'ready']) expect(plugin).toMatch(new RegExp(`public void ${m}\\(PluginCall call\\)`));
   });
 });
+
+describe('the launch: no blank or black frame, no stutter', () => {
+  const root = join(__dirname, '..');
+  const read = (p: string) => readFileSync(join(root, p), 'utf8');
+
+  it('Android 13+ always shows the icon, not an empty dark sheet', () => {
+    const xml = read('android/app/src/main/res/values-v33/launch_theme.xml');
+    expect(xml).toContain('<item name="android:windowSplashScreenBehavior">icon_preferred</item>');
+    // Must stay the same style as the one it replaces, apart from that line.
+    const items = (t: string) => {
+      const block = t.match(/<style name="AppTheme\.NoActionBarLaunch"[^>]*>([\s\S]*?)<\/style>/)![1];
+      return [...block.matchAll(/<item name="([^"]+)">([^<]+)</g)].map((m) => `${m[1]}=${m[2]}`).filter((l) => !l.includes('Behavior')).sort();
+    };
+    expect(items(xml)).toEqual(items(read('android/app/src/main/res/values/styles.xml')));
+  });
+
+  it('the launch screen waits for the WebView to confirm it can show the page', () => {
+    const java = read('android/app/src/main/java/net/simplymadestudio/simplypdf/MainActivity.java');
+    expect(java).toContain('postVisualStateCallback');
+    expect(java).not.toMatch(/splash\.setKeepOnScreenCondition/);
+  });
+
+  it('launch keyframes use only transform and opacity', () => {
+    const css = read('src/styles.css');
+    const frames = [...css.matchAll(/@keyframes ((?:sp-[a-z-]+)|stamp|thump) \{([\s\S]*?)\n\}/g)];
+    expect(frames.length).toBeGreaterThan(12);
+    for (const [, name, body] of frames) {
+      for (const [, prop] of body.matchAll(/^\s+([a-z-]+):/gm)) expect(['transform', 'opacity'], `${name} animates ${prop}`).toContain(prop);
+    }
+  });
+});
