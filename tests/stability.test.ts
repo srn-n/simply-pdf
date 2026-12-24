@@ -157,11 +157,41 @@ describe('theme colours agree everywhere Android or the page paints before React
     }
   });
 
-  it('the default (no theme saved yet) is Paper on light phones and Carbon on dark ones', () => {
-    expect(readFileSync(join(res, 'values/launch.xml'), 'utf8')).toMatch(/launch_bg">#F2EFE8</i);
-    expect(readFileSync(join(res, 'values-night/launch.xml'), 'utf8')).toMatch(/launch_bg">#0B0C12</i);
+  it('text is readable on every theme', async () => {
+    const { THEMES } = await import('../src/lib/store');
+    const lum = (hex: string) => {
+      const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
+      return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+    };
+    const contrast = (a: string, b: string) => (Math.max(lum(a), lum(b)) + 0.05) / (Math.min(lum(a), lum(b)) + 0.05);
+    for (const t of THEMES) {
+      const block = css.match(new RegExp(`\\[data-theme='${t.id}'\\]\\s*\\{([^}]*)\\}`))![1];
+      const v = (name: string) => block.match(new RegExp(`--${name}:\\s*(#[0-9a-f]{6})`))![1];
+      for (const bg of ['paper', 'sheet', 'sunk']) {
+        for (const text of ['ink', 'ink-2']) expect(contrast(v(text), v(bg)), `${t.id}: ${text} on ${bg}`).toBeGreaterThanOrEqual(4.5);
+      }
+      expect(contrast(v('accent-ink'), v('accent')), `${t.id}: accent button`).toBeGreaterThanOrEqual(4.5);
+    }
+  });
+
+  it('nothing solid covers the light behind the page', () => {
+    // A background on <body> hides .ambient completely (it did for weeks).
+    const body = css.match(/\n  body \{([^}]*)\}/)![1];
+    expect(body).not.toMatch(/\bbg-|background/);
+    for (const t of ['sun', 'shade', 'gloss', 'rim']) expect(css.match(new RegExp(`--${t}: `, 'g'))?.length, t).toBe(6);
+  });
+
+  it('theme-init.js and store.ts open removed themes as the same new one', () => {
+    const store = readFileSync(join(root, 'src/lib/store.ts'), 'utf8');
+    const map = (s: string) => s.match(/legacy[^=]*= (\{[^}]*\})/)![1];
+    expect(map(init)).toBe(map(store));
+  });
+
+  it('the default (no theme saved yet) is Paper on light phones and Midnight Slate on dark ones', () => {
+    expect(readFileSync(join(res, 'values/launch.xml'), 'utf8')).toMatch(/launch_bg">#EBECEE</i);
+    expect(readFileSync(join(res, 'values-night/launch.xml'), 'utf8')).toMatch(/launch_bg">#303D59</i);
     const java = readFileSync(join(root, 'android/app/src/main/java/net/simplymadestudio/simplypdf/MainActivity.java'), 'utf8');
-    expect(java).toContain('phoneDark ? 0xFF0B0C12 : 0xFFF2EFE8');
+    expect(java).toContain('phoneDark ? 0xFF303D59 : 0xFFEBECEE');
   });
 
   it('the native AppTheme plugin is registered and matches the web side', () => {

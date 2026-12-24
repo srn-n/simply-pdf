@@ -49,19 +49,22 @@ function write(key: string, value: unknown) {
 // Settings
 // ---------------------------------------------------------------------------
 
-/** Themes are named after real stationery, like the studio's other apps. */
-export type ThemeName = 'paper' | 'legal' | 'tracing' | 'carbon' | 'darkroom' | 'slate';
+/** Paper, plus the five deep colours the owner chose (2026-12-24). swatch = page, text, accent. */
+export type ThemeName = 'paper' | 'lavender' | 'midnight' | 'burgundy' | 'mocha' | 'olive';
 export type ThemeChoice = 'system' | ThemeName;
 export type MotionChoice = 'full' | 'gentle' | 'off';
 
 export const THEMES: { id: ThemeName; name: string; scheme: 'light' | 'dark'; note: string; swatch: [string, string, string] }[] = [
-  { id: 'paper', name: 'Paper', scheme: 'light', note: 'Warm sheet, highlighter', swatch: ['#f2efe8', '#15161a', '#e4f066'] },
-  { id: 'legal', name: 'Legal Pad', scheme: 'light', note: 'Yellow pad, red margin', swatch: ['#fbf3c4', '#1d2433', '#c8322b'] },
-  { id: 'tracing', name: 'Tracing Paper', scheme: 'light', note: 'Cool, frosted, see-through', swatch: ['#edf1f3', '#172028', '#2b55d1'] },
-  { id: 'carbon', name: 'Carbon', scheme: 'dark', note: 'Carbon copy, after hours', swatch: ['#0b0c12', '#eceef4', '#9aa5ff'] },
-  { id: 'darkroom', name: 'Darkroom', scheme: 'dark', note: 'Red safelight, amber prints', swatch: ['#120c0c', '#f1e6e1', '#ff5a4e'] },
-  { id: 'slate', name: 'Slate', scheme: 'dark', note: 'Chalkboard, chalk marks', swatch: ['#0f1714', '#e8efe9', '#7fe0b0'] },
+  { id: 'paper', name: 'Paper', scheme: 'light', note: 'Grey-white, highlighter', swatch: ['#ebecee', '#15161a', '#e4f066'] },
+  { id: 'lavender', name: 'Smokey Lavender', scheme: 'dark', note: 'Dusk violet, soft lilac', swatch: ['#352e46', '#f4f0fb', '#cfb8ff'] },
+  { id: 'midnight', name: 'Midnight Slate', scheme: 'dark', note: 'Blue slate, moonlight', swatch: ['#303d59', '#eff3fb', '#a9caff'] },
+  { id: 'burgundy', name: 'Burgundy Rose', scheme: 'dark', note: 'Dark wine, rose petals', swatch: ['#421b29', '#fcf0f2', '#ffa6b8'] },
+  { id: 'mocha', name: 'Warm Mocha', scheme: 'dark', note: 'Coffee, cream, caramel', swatch: ['#60433d', '#fef5ef', '#ffd3a8'] },
+  { id: 'olive', name: 'Forest & Olive', scheme: 'dark', note: 'Olive leaves, soft sun', swatch: ['#65745a', '#fefffb', '#fff3b8'] },
 ];
+
+/** "Match device" on a dark phone or computer. */
+const DEVICE_DARK: ThemeName = 'midnight';
 
 export interface Settings {
   theme: ThemeChoice;
@@ -73,8 +76,8 @@ const SETTINGS_KEY = 'simply-pdf:settings';
 
 function readSettings(): Settings {
   const s = read<Settings & { theme: string }>(SETTINGS_KEY, { theme: 'system', motion: 'full', rememberRecent: true });
-  // Older versions stored 'light' and 'dark'.
-  const legacy: Record<string, ThemeChoice> = { light: 'paper', dark: 'carbon', manila: 'paper' };
+  // Themes that no longer exist open as the closest one that does.
+  const legacy: Record<string, ThemeChoice> = { light: 'paper', manila: 'paper', legal: 'paper', tracing: 'paper', dark: 'midnight', carbon: 'midnight', darkroom: 'burgundy', slate: 'olive' };
   const theme = (legacy[s.theme] ?? s.theme) as ThemeChoice;
   const valid = theme === 'system' || THEMES.some((t) => t.id === theme);
   const motion = ['full', 'gentle', 'off'].includes(s.motion) ? s.motion : 'full';
@@ -97,7 +100,7 @@ const reduceQuery = typeof window !== 'undefined' ? window.matchMedia('(prefers-
 
 export function resolvedTheme(): ThemeName {
   const t = settingsStore.get().theme;
-  return t === 'system' ? (darkQuery?.matches ? 'carbon' : 'paper') : t;
+  return t === 'system' ? (darkQuery?.matches ? DEVICE_DARK : 'paper') : t;
 }
 
 /** Off when chosen, or when the phone asks for reduced motion and nothing else was picked. */

@@ -82,11 +82,7 @@ export default function App() {
   return (
     <>
       {/* Ink blots behind everything, so the glass has colour to bend. */}
-      <div className="ambient" aria-hidden>
-        <i />
-        <i />
-        <i />
-      </div>
+      <div className="ambient" aria-hidden />
       <TopBar route={route} />
       <main id="main" key={screen} className={`${back ? '' : 'enter '}relative min-h-[70vh]`}>
         <ErrorBoundary key={screen}>

@@ -23,7 +23,7 @@ export function Link({ to, className, children, ...rest }: { to: string; classNa
   );
 }
 
-/** Taps through the four stationery themes; the swatch hops each time. */
+/** Taps through the themes; the swatch hops each time. */
 export function ThemeToggle() {
   useSettings(); // re-render when the theme changes
   const [hop, setHop] = useState(0);
@@ -136,7 +136,7 @@ export function Toasts() {
           role={t.tone === 'error' ? 'alert' : 'status'}
           className={cx(
             'toast-in pointer-events-auto max-w-md rounded-full px-5 py-3 text-[13px] font-semibold',
-            t.tone === 'error' ? 'bg-danger text-white shadow-sheet' : 'glass glass-strong text-ink',
+            t.tone === 'error' ? 'bg-danger text-white shadow-sheet dark:text-[#2a0f0b]' : 'glass glass-strong text-ink',
           )}
         >
           {t.message}

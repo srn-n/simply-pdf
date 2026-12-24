@@ -35,6 +35,8 @@ No accounts, no ads, no tracking, no guesswork:
 - 2026-12-12: the flow for the app is web code first, then the workflow builds the app. After the owner pushes, **Android build** runs by itself; the agent checks the artifact and puts the APK/AAB in `SimplyPDFApp\release\<date>\`. The owner signs the AAB.
 - 2026-12-24: the app's launch was rebuilt so nothing blank shows and the opening doesn't stutter, and the website got an Install button (PWA). See `docs/changes/2026-12-24-launch-and-web-install.md`.
 - The test APK is the `phoneTest` build: the release build, signed with a throwaway key that is new on every workflow run. Remove the previous test app from the phone before installing the next one.
+- 2026-12-24: the themes are now Paper, Smokey Lavender, Midnight Slate, Burgundy Rose, Warm Mocha and Forest & Olive. The five new page colours are the owner's exact values. See `docs/changes/2026-12-24-new-themes.md`.
+- 2026-12-24: every theme has light from the top right, shade to the bottom left and glass at the right-hand corners; Paper is now grey-white `#ebecee`. See `docs/changes/2026-12-24-light-and-shade.md`.
 
 ## Open items
 

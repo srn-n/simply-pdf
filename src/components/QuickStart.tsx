@@ -43,7 +43,7 @@ export function QuickStart({ compact }: { compact?: boolean }) {
       ? (['merge'] as ToolId[])
       : TOOLS.filter((t) => t.accepts === 'pdf' || t.accepts === 'pdfs').map((t) => t.id);
     return (
-      <div className="rise rounded-[24px] border border-rule bg-sheet p-4 shadow-sheet sm:p-5">
+      <div className="gloss rise rounded-[24px] border border-rule bg-sheet p-4 sm:p-5">
         <div className="flex items-center gap-3 border-b border-rule pb-4">
           <div className="min-w-0 flex-1">
             <p className="eyebrow">Opened on this device</p>

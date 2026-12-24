@@ -78,7 +78,7 @@ export function IconButton({
 }
 
 export function Sheet({ className, children, as: As = 'div' }: { className?: string; children: ReactNode; as?: 'div' | 'section' | 'aside' }) {
-  return <As className={cx('rounded-[22px] border border-rule bg-sheet shadow-sheet', className)}>{children}</As>;
+  return <As className={cx('gloss rounded-[22px] border border-rule bg-sheet', className)}>{children}</As>;
 }
 
 export function Segmented<T extends string>({

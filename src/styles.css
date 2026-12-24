@@ -4,180 +4,193 @@
 
 /*
  * Paper under glass. Documents are paper; the controls that float over them
- * are liquid glass. Six themes, three light and three dark, each named after a real piece of stationery,
- * the way the studio's other apps name theirs after real objects.
+ * are liquid glass. Six themes: Paper, and five deep colours chosen by the owner
+ * (their --paper values are his exact colours). Light text on all five; if you
+ * change one, keep text at 4.5:1 or better on --paper and --sheet (a test checks).
  */
 :root,
 :root[data-theme='paper'] {
-  --paper: #f2efe8;
-  --sheet: #fbfaf6;
-  --sunk: #e8e4da;
+  --paper: #ebecee;
+  --sheet: #f9f9fa;
+  --sunk: #dfe1e4;
   --ink: #15161a;
-  --ink-2: #4b4d55;
-  --ink-3: #74767e;
-  --rule: #dbd6ca;
-  --rule-strong: #c2bcae;
+  --ink-2: #494c54;
+  --ink-3: #5c6069;
+  --rule: #d4d7dc;
+  --rule-strong: #b7bcc4;
   --accent: #0b4a40;
-  --accent-ink: #f2efe8;
+  --accent-ink: #f6f7f8;
   --accent-soft: #d3e4dd;
   --mark: #e4f066;
   --danger: #b42318;
   --danger-soft: #f7e0dc;
-  --blob-a: #e4f066;
-  --blob-b: #a9dcc8;
-  --blob-c: #f6c9a4;
+  --glow: #e6eab4;
   --tile: color-mix(in srgb, var(--mark) 55%, var(--sheet));
-  --shadow: 0 1px 0 rgb(21 22 26 / 0.04), 0 10px 28px -14px rgb(21 22 26 / 0.22);
-  --glass-bg: rgb(251 250 246 / 0.62);
+  --shadow: 0 1px 0 rgb(21 22 26 / 0.04), 0 12px 30px -16px rgb(40 46 60 / 0.28);
+  --glass-bg: rgb(249 249 250 / 0.6);
   --glass-sheen: rgb(255 255 255 / 0.55);
   --glass-edge: rgb(255 255 255 / 0.85);
   --glass-line: rgb(21 22 26 / 0.08);
   --grain-opacity: 0.05;
+  --sun: rgb(255 238 206 / 0.85);
+  --shade: rgb(84 94 114 / 0.23);
+  --gloss: rgb(255 255 255 / 0.95);
+  --rim: rgb(255 255 255 / 0.95);
   color-scheme: light;
 }
 
-/* Carbon copy: blue-black sheets, the violet-blue of carbon paper. */
-:root[data-theme='carbon'] {
-  --paper: #0b0c12;
-  --sheet: #14161f;
-  --sunk: #08090d;
-  --ink: #eceef4;
-  --ink-2: #a6abb8;
-  --ink-3: #737888;
-  --rule: #232633;
-  --rule-strong: #363a4b;
-  --accent: #9aa5ff;
-  --accent-ink: #0b0c12;
-  --accent-soft: #1c2042;
-  --mark: #d6e65a;
-  --danger: #ff8b7b;
-  --danger-soft: #3a1712;
-  --blob-a: #3a3fbf;
-  --blob-b: #1f7a68;
-  --blob-c: #6a3fd1;
-  --tile: color-mix(in srgb, var(--accent) 20%, var(--sheet));
-  --shadow: 0 1px 0 rgb(0 0 0 / 0.35), 0 14px 34px -16px rgb(0 0 0 / 0.75);
-  --glass-bg: rgb(20 22 31 / 0.58);
-  --glass-sheen: rgb(255 255 255 / 0.07);
-  --glass-edge: rgb(255 255 255 / 0.14);
-  --glass-line: rgb(255 255 255 / 0.07);
-  --grain-opacity: 0.07;
-  color-scheme: dark;
-}
-
-/* Legal pad: canary yellow, navy ballpoint, the red margin rule. */
-:root[data-theme='legal'] {
-  --paper: #fbf3c4;
-  --sheet: #fffbe2;
-  --sunk: #f1e6a8;
-  --ink: #1d2433;
-  --ink-2: #474f64;
-  --ink-3: #6b7083;
-  --rule: #e6d98f;
-  --rule-strong: #cdbd6a;
-  --accent: #c8322b;
-  --accent-ink: #fffbe2;
-  --accent-soft: #f7d9c6;
-  --mark: #a8d8ff;
-  --danger: #a3221b;
-  --danger-soft: #f6d2c8;
-  --blob-a: #ffd84d;
-  --blob-b: #a8d8ff;
-  --blob-c: #ffa48f;
-  --tile: color-mix(in srgb, var(--mark) 45%, var(--sheet));
-  --shadow: 0 1px 0 rgb(29 36 51 / 0.05), 0 10px 26px -14px rgb(90 70 0 / 0.3);
-  --glass-bg: rgb(255 251 226 / 0.6);
-  --glass-sheen: rgb(255 255 255 / 0.6);
-  --glass-edge: rgb(255 255 255 / 0.9);
-  --glass-line: rgb(29 36 51 / 0.09);
-  --grain-opacity: 0.05;
-  color-scheme: light;
-}
-
-/* Tracing paper: cool, frosted, almost see-through. The glassiest theme. */
-:root[data-theme='tracing'] {
-  --paper: #edf1f3;
-  --sheet: #f8fafb;
-  --sunk: #e1e7eb;
-  --ink: #172028;
-  --ink-2: #45515c;
-  --ink-3: #66727d;
-  --rule: #d3dbe1;
-  --rule-strong: #b5c1ca;
-  --accent: #2b55d1;
-  --accent-ink: #f8fafb;
-  --accent-soft: #dbe5ff;
-  --mark: #9df2ff;
-  --danger: #b42318;
-  --danger-soft: #f7e0dc;
-  --blob-a: #9fd6ff;
-  --blob-b: #c7b8ff;
-  --blob-c: #9ff0d8;
-  --tile: color-mix(in srgb, var(--mark) 40%, var(--sheet));
-  --shadow: 0 1px 0 rgb(23 32 40 / 0.04), 0 10px 28px -14px rgb(30 60 90 / 0.25);
-  --glass-bg: rgb(248 250 251 / 0.5);
-  --glass-sheen: rgb(255 255 255 / 0.7);
-  --glass-edge: rgb(255 255 255 / 0.95);
-  --glass-line: rgb(23 32 40 / 0.08);
-  --grain-opacity: 0.035;
-  color-scheme: light;
-}
-
-/* Darkroom: near-black, the red safelight, prints drying under amber. */
-:root[data-theme='darkroom'] {
-  --paper: #120c0c;
-  --sheet: #1c1414;
-  --sunk: #0b0707;
-  --ink: #f1e6e1;
-  --ink-2: #c0aaa3;
-  --ink-3: #8f7a73;
-  --rule: #2e2120;
-  --rule-strong: #47332f;
-  --accent: #ff5a4e;
-  --accent-ink: #120c0c;
-  --accent-soft: #3a1714;
-  --mark: #ffb547;
-  --danger: #ff8a7a;
-  --danger-soft: #3a1712;
-  --blob-a: #b3261e;
-  --blob-b: #c25a1c;
-  --blob-c: #5a1a3a;
-  --tile: color-mix(in srgb, var(--accent) 18%, var(--sheet));
-  --shadow: 0 1px 0 rgb(0 0 0 / 0.4), 0 14px 34px -16px rgb(0 0 0 / 0.8);
-  --glass-bg: rgb(28 20 20 / 0.58);
-  --glass-sheen: rgb(255 220 210 / 0.06);
-  --glass-edge: rgb(255 200 190 / 0.13);
-  --glass-line: rgb(255 255 255 / 0.06);
-  --grain-opacity: 0.08;
-  color-scheme: dark;
-}
-
-/* Slate: a school chalkboard, chalk-white writing, yellow chalk for marks. */
-:root[data-theme='slate'] {
-  --paper: #0f1714;
-  --sheet: #17221e;
-  --sunk: #0a100e;
-  --ink: #e8efe9;
-  --ink-2: #a7b8ae;
-  --ink-3: #74887d;
-  --rule: #24332d;
-  --rule-strong: #375147;
-  --accent: #7fe0b0;
-  --accent-ink: #0f1714;
-  --accent-soft: #163428;
-  --mark: #f4e27a;
-  --danger: #ff9585;
-  --danger-soft: #3a1712;
-  --blob-a: #1f6b4f;
-  --blob-b: #2d5f7a;
-  --blob-c: #5d7f2e;
+/* Smokey Lavender. Smoke at dusk: grey violet with a lilac light. */
+:root[data-theme='lavender'] {
+  --paper: #352e46;
+  --sheet: #423a56;
+  --sunk: #292337;
+  --ink: #f4f0fb;
+  --ink-2: #d3cbe3;
+  --ink-3: #c0b7d3;
+  --rule: #4f4666;
+  --rule-strong: #6c6187;
+  --accent: #cfb8ff;
+  --accent-ink: #292337;
+  --accent-soft: #4d4170;
+  --mark: #ffe08a;
+  --danger: #ffb0a6;
+  --danger-soft: #5b2b3a;
+  --glow: #6b4fb8;
   --tile: color-mix(in srgb, var(--accent) 16%, var(--sheet));
-  --shadow: 0 1px 0 rgb(0 0 0 / 0.35), 0 14px 34px -16px rgb(0 0 0 / 0.75);
-  --glass-bg: rgb(23 34 30 / 0.58);
-  --glass-sheen: rgb(220 255 235 / 0.06);
-  --glass-edge: rgb(220 255 235 / 0.13);
-  --glass-line: rgb(255 255 255 / 0.06);
-  --grain-opacity: 0.1;
+  --shadow: 0 1px 0 rgb(0 0 0 / 0.18), 0 14px 32px -16px rgb(0 0 0 / 0.55);
+  --glass-bg: rgb(66 58 86 / 0.6);
+  --glass-sheen: rgb(255 255 255 / 0.08);
+  --glass-edge: rgb(255 255 255 / 0.18);
+  --glass-line: rgb(255 255 255 / 0.09);
+  --grain-opacity: 0.06;
+  --sun: rgb(232 186 255 / 0.36);
+  --shade: rgb(14 9 26 / 0.5);
+  --gloss: rgb(240 222 255 / 0.1);
+  --rim: rgb(247 232 255 / 0.5);
+  color-scheme: dark;
+}
+
+/* Midnight Slate. Roof slate under a clear night sky. */
+:root[data-theme='midnight'] {
+  --paper: #303d59;
+  --sheet: #3b4a69;
+  --sunk: #263148;
+  --ink: #eff3fb;
+  --ink-2: #ccd6e8;
+  --ink-3: #bdc8dc;
+  --rule: #495a7c;
+  --rule-strong: #64769b;
+  --accent: #a9caff;
+  --accent-ink: #263148;
+  --accent-soft: #3f5788;
+  --mark: #ffd97a;
+  --danger: #ffb5aa;
+  --danger-soft: #5a2f3c;
+  --glow: #3f63b8;
+  --tile: color-mix(in srgb, var(--accent) 16%, var(--sheet));
+  --shadow: 0 1px 0 rgb(0 0 0 / 0.18), 0 14px 32px -16px rgb(0 0 0 / 0.55);
+  --glass-bg: rgb(59 74 105 / 0.6);
+  --glass-sheen: rgb(255 255 255 / 0.08);
+  --glass-edge: rgb(255 255 255 / 0.18);
+  --glass-line: rgb(255 255 255 / 0.09);
+  --grain-opacity: 0.06;
+  --sun: rgb(178 214 255 / 0.32);
+  --shade: rgb(8 14 30 / 0.5);
+  --gloss: rgb(214 232 255 / 0.09);
+  --rim: rgb(228 240 255 / 0.5);
+  color-scheme: dark;
+}
+
+/* Burgundy Rose. A dark wine red with a rose petal on it. */
+:root[data-theme='burgundy'] {
+  --paper: #421b29;
+  --sheet: #512536;
+  --sunk: #331420;
+  --ink: #fcf0f2;
+  --ink-2: #e3c7ce;
+  --ink-3: #ccaab4;
+  --rule: #623244;
+  --rule-strong: #844a5f;
+  --accent: #ffa6b8;
+  --accent-ink: #331420;
+  --accent-soft: #6c2b43;
+  --mark: #ffcf8f;
+  --danger: #ffb39a;
+  --danger-soft: #66251f;
+  --glow: #a32c52;
+  --tile: color-mix(in srgb, var(--accent) 16%, var(--sheet));
+  --shadow: 0 1px 0 rgb(0 0 0 / 0.18), 0 14px 32px -16px rgb(0 0 0 / 0.55);
+  --glass-bg: rgb(81 37 54 / 0.6);
+  --glass-sheen: rgb(255 255 255 / 0.08);
+  --glass-edge: rgb(255 255 255 / 0.18);
+  --glass-line: rgb(255 255 255 / 0.09);
+  --grain-opacity: 0.06;
+  --sun: rgb(255 158 142 / 0.4);
+  --shade: rgb(18 3 10 / 0.52);
+  --gloss: rgb(255 214 208 / 0.11);
+  --rim: rgb(255 226 220 / 0.46);
+  color-scheme: dark;
+}
+
+/* Warm Mocha. Coffee with milk, caramel on top. */
+:root[data-theme='mocha'] {
+  --paper: #60433d;
+  --sheet: #6c4d46;
+  --sunk: #4f3631;
+  --ink: #fef5ef;
+  --ink-2: #ecd9ce;
+  --ink-3: #e4d0c5;
+  --rule: #7d5c54;
+  --rule-strong: #9a766c;
+  --accent: #ffd3a8;
+  --accent-ink: #4f3631;
+  --accent-soft: #7f5648;
+  --mark: #ffe09a;
+  --danger: #ffc9bd;
+  --danger-soft: #6b2a22;
+  --glow: #8a5230;
+  --tile: color-mix(in srgb, var(--accent) 16%, var(--sheet));
+  --shadow: 0 1px 0 rgb(0 0 0 / 0.18), 0 14px 32px -16px rgb(0 0 0 / 0.55);
+  --glass-bg: rgb(108 77 70 / 0.6);
+  --glass-sheen: rgb(255 255 255 / 0.08);
+  --glass-edge: rgb(255 255 255 / 0.18);
+  --glass-line: rgb(255 255 255 / 0.09);
+  --grain-opacity: 0.06;
+  --sun: rgb(255 206 146 / 0.3);
+  --shade: rgb(28 13 8 / 0.48);
+  --gloss: rgb(255 232 206 / 0.08);
+  --rim: rgb(255 240 222 / 0.48);
+  color-scheme: dark;
+}
+
+/* Forest & Olive. Olive leaves in soft sun. The lightest of the five, so its cards are darker than the page and its text is almost white. */
+:root[data-theme='olive'] {
+  --paper: #65745a;
+  --sheet: #53614a;
+  --sunk: #48553f;
+  --ink: #fefffb;
+  --ink-2: #f6faef;
+  --ink-3: #eaf0e0;
+  --rule: #7a8a6e;
+  --rule-strong: #95a588;
+  --accent: #fff3b8;
+  --accent-ink: #48553f;
+  --accent-soft: #445138;
+  --mark: #f6ef8a;
+  --danger: #ffe3dd;
+  --danger-soft: #6a2f27;
+  --glow: #3f5a35;
+  --tile: color-mix(in srgb, var(--accent) 16%, var(--sheet));
+  --shadow: 0 1px 0 rgb(0 0 0 / 0.18), 0 14px 32px -16px rgb(0 0 0 / 0.55);
+  --glass-bg: rgb(83 97 74 / 0.6);
+  --glass-sheen: rgb(255 255 255 / 0.08);
+  --glass-edge: rgb(255 255 255 / 0.18);
+  --glass-line: rgb(255 255 255 / 0.09);
+  --grain-opacity: 0.06;
+  --sun: rgb(255 240 160 / 0.2);
+  --shade: rgb(22 32 14 / 0.46);
+  --gloss: rgb(255 252 214 / 0.12);
+  --rim: rgb(255 253 226 / 0.5);
   color-scheme: dark;
 }
 
@@ -225,6 +238,7 @@
 
 @layer base {
   html {
+    background-color: var(--paper);
     -webkit-text-size-adjust: 100%;
     text-rendering: optimizeLegibility;
     -webkit-tap-highlight-color: transparent;
@@ -233,7 +247,7 @@
     scroll-padding-bottom: 9rem;
   }
   body {
-    @apply bg-paper text-ink font-sans antialiased;
+    @apply text-ink font-sans antialiased;
     font-feature-settings: 'ss01', 'cv11';
     min-height: 100dvh;
   }
@@ -395,65 +409,66 @@
   backdrop-filter: saturate(180%) blur(32px);
 }
 
-/* Ink blots of the theme's colours drifting slowly behind everything, so the
- * glass always has something to bend. */
+/*
+ * Light. Every theme is lit the same way: a low sun outside the top right
+ * corner, shade falling away to the bottom left. --light is that pair, used by
+ * the page and the launch animation so they match. It's still and painted
+ * once, so it costs a phone nothing.
+ */
+:root {
+  --light:
+    radial-gradient(115% 62% at 104% -6%, var(--sun), color-mix(in srgb, var(--sun) 34%, transparent) 38%, transparent 72%),
+    linear-gradient(to bottom left, transparent 24%, var(--shade));
+}
+/* The page's light. It sits behind everything, so nothing between it and the
+ * screen may have a solid background: <html> is painted, <body> is not. */
 .ambient {
   position: fixed;
   inset: 0;
   z-index: -1;
   overflow: hidden;
   pointer-events: none;
+  background: var(--light);
 }
-/* Soft-edged radial gradients rather than a blur filter: they look the same
- * and cost a phone's GPU almost nothing, even while drifting under glass. */
-.ambient i {
+/* Two panes of round glass at the right-hand corners, catching the sun on
+ * their edges. Everything here is a plain gradient: no blur, no blending. */
+.ambient::before,
+.ambient::after {
+  content: '';
   position: absolute;
-  width: 80vmax;
+  z-index: 1;
   aspect-ratio: 1;
   border-radius: 50%;
+  background:
+    radial-gradient(closest-side, transparent 97.6%, var(--rim) 99.2%, transparent 100%),
+    radial-gradient(closest-side, transparent 58%, color-mix(in srgb, var(--rim) 26%, transparent) 99%, transparent 100%);
+}
+.ambient::before {
+  width: clamp(330px, 46vmax, 760px);
+  right: calc(clamp(330px, 46vmax, 760px) * -0.42);
+  top: calc(clamp(330px, 46vmax, 760px) * -0.4);
+  -webkit-mask-image: linear-gradient(to bottom left, transparent 30%, #000 62%, transparent 92%);
+  mask-image: linear-gradient(to bottom left, transparent 30%, #000 62%, transparent 92%);
+}
+.ambient::after {
+  width: clamp(220px, 30vmax, 480px);
+  right: calc(clamp(220px, 30vmax, 480px) * -0.5);
+  bottom: calc(clamp(220px, 30vmax, 480px) * -0.34);
   opacity: 0.55;
-  will-change: transform;
-  background: radial-gradient(closest-side, var(--blob), transparent);
+  -webkit-mask-image: linear-gradient(to bottom left, #000 8%, transparent 62%);
+  mask-image: linear-gradient(to bottom left, #000 8%, transparent 62%);
 }
-.ambient i:nth-child(1) {
-  --blob: var(--blob-a);
-  left: -30vmax;
-  top: -25vmax;
-  animation: drift-a 26s var(--ease-io) infinite alternate;
+/* Cards catch the same light: a soft shine in the top right corner, a bright
+ * top edge, a touch of shade at the bottom left. */
+.gloss {
+  background-image:
+    radial-gradient(75% 130% at 100% 0%, var(--gloss), transparent 62%),
+    linear-gradient(to bottom left, transparent 45%, color-mix(in srgb, var(--shade) 22%, transparent));
+  box-shadow:
+    inset 0 1px 0 var(--glass-edge),
+    var(--shadow);
 }
-.ambient i:nth-child(2) {
-  --blob: var(--blob-b);
-  right: -35vmax;
-  top: 25vh;
-  animation: drift-b 32s var(--ease-io) infinite alternate;
-}
-.ambient i:nth-child(3) {
-  --blob: var(--blob-c);
-  left: -10vmax;
-  bottom: -45vmax;
-  opacity: 0.4;
-  animation: drift-c 38s var(--ease-io) infinite alternate;
-}
-:root[data-scheme='dark'] .ambient i {
-  opacity: 0.45;
-}
-@keyframes drift-a {
-  to {
-    transform: translate(18vmax, 14vmax) scale(1.15);
-  }
-}
-@keyframes drift-b {
-  to {
-    transform: translate(-16vmax, 10vmax) scale(0.9);
-  }
-}
-@keyframes drift-c {
-  to {
-    transform: translate(14vmax, -12vmax) scale(1.1);
-  }
-}
-
-/* Paper grain over the whole app; chalkier on Slate, finer on Tracing Paper. */
+/* Paper grain over the whole app. */
 body::after {
   content: '';
   position: fixed;
@@ -467,20 +482,6 @@ body::after {
 }
 :root[data-scheme='dark'] body::after {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .9 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-}
-
-/* Legal pad's red margin rule down the left of every screen. */
-:root[data-theme='legal'] body::before {
-  content: '';
-  position: fixed;
-  top: 0;
-  bottom: 0;
-  left: 10px;
-  width: 1.5px;
-  background: rgb(200 50 43 / 0.35);
-  box-shadow: 4px 0 0 rgb(200 50 43 / 0.2);
-  pointer-events: none;
-  z-index: 0;
 }
 
 /* ------------------------------------------------------------------------
@@ -641,9 +642,6 @@ body::after {
   animation-iteration-count: 1 !important;
   transition-duration: 1ms !important;
 }
-:root[data-motion='off'] .ambient i {
-  animation: none !important;
-}
 
 /* ------------------------------------------------------------------------
  * Launch screen (~5 s). Same two-act shape as Bouncy Calculator's:
@@ -669,8 +667,8 @@ body::after {
   align-items: center;
   padding: calc(env(safe-area-inset-top) + 24px) 24px calc(env(safe-area-inset-bottom) + 20px);
   background:
-    radial-gradient(60% 45% at 50% 46%, color-mix(in srgb, var(--blob-a) 38%, transparent), transparent 70%),
-    radial-gradient(50% 40% at 80% 90%, color-mix(in srgb, var(--blob-b) 30%, transparent), transparent 70%),
+    var(--light),
+    radial-gradient(60% 45% at 50% 46%, color-mix(in srgb, var(--glow) 30%, transparent), transparent 70%),
     var(--paper);
   color: var(--ink);
   user-select: none;
@@ -686,8 +684,8 @@ body::after {
 .splash:not(.is-playing) *::after {
   animation-play-state: paused !important;
 }
-/* While it plays, the app behind isn't drawn, and its own loops (drifting
- * colour, breathing icon) wait: hidden loops still cost a frame each. */
+/* While it plays, the app behind isn't drawn, and its own loops (the
+ * breathing icon) wait: hidden loops still cost a frame each. */
 :root[data-launch] #root > :not(.splash) {
   visibility: hidden;
 }

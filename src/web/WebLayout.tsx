@@ -52,11 +52,7 @@ export function WebLayout({
   const Privacy = readyPage('privacy') ?? LazyPrivacy;
   return (
     <>
-      <div className="ambient" aria-hidden>
-        <i />
-        <i />
-        <i />
-      </div>
+      <div className="ambient" aria-hidden />
       <WebHeader route={route} />
       {route.name === 'tool' ? (
         // Tool pages: the tool list stays mounted beside the page, so moving

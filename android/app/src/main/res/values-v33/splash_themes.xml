@@ -8,21 +8,21 @@
       (a unit test keeps them in step).
     -->
     <style name="SplashTheme.paper" parent="AppTheme.NoActionBarLaunch">
-        <item name="android:windowSplashScreenBackground">#F2EFE8</item>
+        <item name="android:windowSplashScreenBackground">#EBECEE</item>
     </style>
-    <style name="SplashTheme.legal" parent="AppTheme.NoActionBarLaunch">
-        <item name="android:windowSplashScreenBackground">#FBF3C4</item>
+    <style name="SplashTheme.lavender" parent="AppTheme.NoActionBarLaunch">
+        <item name="android:windowSplashScreenBackground">#352E46</item>
     </style>
-    <style name="SplashTheme.tracing" parent="AppTheme.NoActionBarLaunch">
-        <item name="android:windowSplashScreenBackground">#EDF1F3</item>
+    <style name="SplashTheme.midnight" parent="AppTheme.NoActionBarLaunch">
+        <item name="android:windowSplashScreenBackground">#303D59</item>
     </style>
-    <style name="SplashTheme.carbon" parent="AppTheme.NoActionBarLaunch">
-        <item name="android:windowSplashScreenBackground">#0B0C12</item>
+    <style name="SplashTheme.burgundy" parent="AppTheme.NoActionBarLaunch">
+        <item name="android:windowSplashScreenBackground">#421B29</item>
     </style>
-    <style name="SplashTheme.darkroom" parent="AppTheme.NoActionBarLaunch">
-        <item name="android:windowSplashScreenBackground">#120C0C</item>
+    <style name="SplashTheme.mocha" parent="AppTheme.NoActionBarLaunch">
+        <item name="android:windowSplashScreenBackground">#60433D</item>
     </style>
-    <style name="SplashTheme.slate" parent="AppTheme.NoActionBarLaunch">
-        <item name="android:windowSplashScreenBackground">#0F1714</item>
+    <style name="SplashTheme.olive" parent="AppTheme.NoActionBarLaunch">
+        <item name="android:windowSplashScreenBackground">#65745A</item>
     </style>
 </resources>

@@ -33,7 +33,7 @@ export function ToolIndex() {
         return (
           <section key={s.id} className="min-w-0">
             <h2 className="eyebrow mb-2 px-1">{s.label}</h2>
-            <ul className="divide-y divide-rule overflow-hidden rounded-[22px] border border-rule bg-sheet shadow-sheet">
+            <ul className="divide-y divide-rule gloss overflow-hidden rounded-[22px] border border-rule bg-sheet">
               {tools.map((t) => {
                 n++;
                 return (

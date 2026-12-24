@@ -238,11 +238,11 @@ public class MainActivity extends BridgeActivity {
         boolean phoneDark = (getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
         if (!prefs.contains("color") || "system".equals(prefs.getString("theme", "system"))) {
             // Nothing saved yet, or "Match device", which follows the phone and may
-            // have changed since last time: the app's own default, Paper or Carbon.
-            chromeColor = phoneDark ? 0xFF0B0C12 : 0xFFF2EFE8;
+            // have changed since last time: the app's own default, Paper or Midnight Slate.
+            chromeColor = phoneDark ? 0xFF303D59 : 0xFFEBECEE;
             chromeDark = phoneDark;
         } else {
-            chromeColor = prefs.getInt("color", 0xFFF2EFE8);
+            chromeColor = prefs.getInt("color", 0xFFEBECEE);
             chromeDark = prefs.getBoolean("dark", false);
         }
     }

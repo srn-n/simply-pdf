@@ -10,7 +10,7 @@ const config: CapacitorConfig = {
     // debugging is left to Capacitor's default: on for debug builds (so the
     // device tests can drive the WebView), always off for release builds.
     allowMixedContent: false,
-    backgroundColor: '#f2efe8',
+    backgroundColor: '#ebecee',
   },
   plugins: {
     SystemBars: {
