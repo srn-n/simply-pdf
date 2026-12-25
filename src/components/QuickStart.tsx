@@ -123,7 +123,7 @@ export function QuickStart({ compact }: { compact?: boolean }) {
             <span className="hidden sm:inline">Or drop them here. </span>They stay on this device.
           </span>
         </span>
-        <span className="inline-flex h-11 items-center gap-2 rounded-full bg-ink px-5 text-sm font-semibold text-paper transition-transform group-active:scale-95">
+        <span className="lit inline-flex h-11 items-center gap-2 rounded-full bg-ink px-5 text-sm font-semibold text-paper transition-transform group-active:scale-95">
           Choose files <ArrowRight className="size-4" aria-hidden />
         </span>
       </label>

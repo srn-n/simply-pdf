@@ -104,7 +104,7 @@ export function TabBar({ route, hidden = false }: { route: Route; hidden?: boole
           className="tab-blob pointer-events-none absolute inset-y-1.5 left-1.5 w-[calc((100%-0.75rem)/3)]"
           style={{ transform: `translateX(${index * 100}%)` }}
         >
-          <span key={index} className="block size-full rounded-full bg-ink shadow-[inset_0_1px_0_rgb(255_255_255/0.2)]" />
+          <span key={index} className="block size-full rounded-full bg-ink shadow-[inset_-1px_1px_0_rgb(255_255_255/0.2)]" />
         </span>
         {tabs.map((t) => (
           <Link

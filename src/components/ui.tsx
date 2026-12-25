@@ -10,7 +10,7 @@ type Variant = 'primary' | 'secondary' | 'ghost' | 'accent' | 'danger';
 type Size = 'sm' | 'md' | 'lg';
 
 const VARIANTS: Record<Variant, string> = {
-  primary: 'bg-ink text-paper shadow-[inset_0_1px_0_rgb(255_255_255/0.18),0_6px_16px_-8px_rgb(0_0_0/0.45)] hover:bg-ink/88 disabled:opacity-35 disabled:shadow-none disabled:hover:bg-ink',
+  primary: 'lit bg-ink text-paper hover:bg-ink/88 disabled:opacity-35 disabled:hover:bg-ink',
   accent: 'bg-accent text-accent-ink hover:brightness-110 disabled:opacity-40',
   secondary: 'bg-sheet text-ink border border-rule hover:border-rule-strong hover:bg-sunk/50 disabled:opacity-45',
   ghost: 'text-ink-2 hover:text-ink hover:bg-sunk/70 disabled:opacity-40',

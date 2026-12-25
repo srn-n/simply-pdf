@@ -90,7 +90,7 @@ function Tools() {
                       to={`/${t.slug}`}
                       className="press-soft wc-plain group flex items-start gap-3.5 rounded-2xl p-3 transition-colors hover:bg-sheet focus-visible:bg-sheet"
                     >
-                      <span className="tile flex size-11 shrink-0 items-center justify-center rounded-[14px] bg-tile text-ink shadow-[inset_0_1px_0_rgb(255_255_255/0.35)] transition-transform duration-300 ease-spring group-hover:-rotate-3">
+                      <span className="tile flex size-11 shrink-0 items-center justify-center rounded-[14px] bg-tile text-ink shadow-[inset_-1px_1px_0_rgb(255_255_255/0.35)] transition-transform duration-300 ease-spring group-hover:-rotate-3">
                         <ToolIcon name={t.icon} className="size-5" />
                       </span>
                       <span className="min-w-0 pt-0.5">

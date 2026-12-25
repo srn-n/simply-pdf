@@ -26,7 +26,7 @@
   --danger-soft: #f7e0dc;
   --glow: #e6eab4;
   --tile: color-mix(in srgb, var(--mark) 55%, var(--sheet));
-  --shadow: 0 1px 0 rgb(21 22 26 / 0.04), 0 12px 30px -16px rgb(40 46 60 / 0.28);
+  --shadow: -1px 2px 3px -1px rgb(40 46 60 / 0.16), -12px 20px 36px -20px rgb(40 46 60 / 0.38);
   --glass-bg: rgb(249 249 250 / 0.6);
   --glass-sheen: rgb(255 255 255 / 0.55);
   --glass-edge: rgb(255 255 255 / 0.85);
@@ -36,6 +36,7 @@
   --shade: rgb(84 94 114 / 0.23);
   --gloss: rgb(255 255 255 / 0.95);
   --rim: rgb(255 255 255 / 0.95);
+  --pattern: url('./light/paper.webp');
   color-scheme: light;
 }
 
@@ -57,16 +58,17 @@
   --danger-soft: #5b2b3a;
   --glow: #6b4fb8;
   --tile: color-mix(in srgb, var(--accent) 16%, var(--sheet));
-  --shadow: 0 1px 0 rgb(0 0 0 / 0.18), 0 14px 32px -16px rgb(0 0 0 / 0.55);
+  --shadow: -1px 2px 3px -1px rgb(0 0 0 / 0.36), -14px 22px 40px -20px rgb(0 0 0 / 0.6);
   --glass-bg: rgb(66 58 86 / 0.6);
   --glass-sheen: rgb(255 255 255 / 0.08);
   --glass-edge: rgb(255 255 255 / 0.18);
   --glass-line: rgb(255 255 255 / 0.09);
   --grain-opacity: 0.06;
-  --sun: rgb(232 186 255 / 0.36);
+  --sun: rgb(232 186 255 / 0.22);
   --shade: rgb(14 9 26 / 0.5);
   --gloss: rgb(240 222 255 / 0.1);
   --rim: rgb(247 232 255 / 0.5);
+  --pattern: url('./light/lavender.webp');
   color-scheme: dark;
 }
 
@@ -88,16 +90,17 @@
   --danger-soft: #5a2f3c;
   --glow: #3f63b8;
   --tile: color-mix(in srgb, var(--accent) 16%, var(--sheet));
-  --shadow: 0 1px 0 rgb(0 0 0 / 0.18), 0 14px 32px -16px rgb(0 0 0 / 0.55);
+  --shadow: -1px 2px 3px -1px rgb(0 0 0 / 0.36), -14px 22px 40px -20px rgb(0 0 0 / 0.6);
   --glass-bg: rgb(59 74 105 / 0.6);
   --glass-sheen: rgb(255 255 255 / 0.08);
   --glass-edge: rgb(255 255 255 / 0.18);
   --glass-line: rgb(255 255 255 / 0.09);
   --grain-opacity: 0.06;
-  --sun: rgb(178 214 255 / 0.32);
+  --sun: rgb(178 214 255 / 0.2);
   --shade: rgb(8 14 30 / 0.5);
   --gloss: rgb(214 232 255 / 0.09);
   --rim: rgb(228 240 255 / 0.5);
+  --pattern: url('./light/midnight.webp');
   color-scheme: dark;
 }
 
@@ -119,16 +122,17 @@
   --danger-soft: #66251f;
   --glow: #a32c52;
   --tile: color-mix(in srgb, var(--accent) 16%, var(--sheet));
-  --shadow: 0 1px 0 rgb(0 0 0 / 0.18), 0 14px 32px -16px rgb(0 0 0 / 0.55);
+  --shadow: -1px 2px 3px -1px rgb(0 0 0 / 0.36), -14px 22px 40px -20px rgb(0 0 0 / 0.6);
   --glass-bg: rgb(81 37 54 / 0.6);
   --glass-sheen: rgb(255 255 255 / 0.08);
   --glass-edge: rgb(255 255 255 / 0.18);
   --glass-line: rgb(255 255 255 / 0.09);
   --grain-opacity: 0.06;
-  --sun: rgb(255 158 142 / 0.4);
+  --sun: rgb(255 158 142 / 0.24);
   --shade: rgb(18 3 10 / 0.52);
   --gloss: rgb(255 214 208 / 0.11);
   --rim: rgb(255 226 220 / 0.46);
+  --pattern: url('./light/burgundy.webp');
   color-scheme: dark;
 }
 
@@ -150,16 +154,17 @@
   --danger-soft: #6b2a22;
   --glow: #8a5230;
   --tile: color-mix(in srgb, var(--accent) 16%, var(--sheet));
-  --shadow: 0 1px 0 rgb(0 0 0 / 0.18), 0 14px 32px -16px rgb(0 0 0 / 0.55);
+  --shadow: -1px 2px 3px -1px rgb(0 0 0 / 0.36), -14px 22px 40px -20px rgb(0 0 0 / 0.6);
   --glass-bg: rgb(108 77 70 / 0.6);
   --glass-sheen: rgb(255 255 255 / 0.08);
   --glass-edge: rgb(255 255 255 / 0.18);
   --glass-line: rgb(255 255 255 / 0.09);
   --grain-opacity: 0.06;
-  --sun: rgb(255 206 146 / 0.3);
+  --sun: rgb(255 206 146 / 0.13);
   --shade: rgb(28 13 8 / 0.48);
   --gloss: rgb(255 232 206 / 0.08);
   --rim: rgb(255 240 222 / 0.48);
+  --pattern: url('./light/mocha.webp');
   color-scheme: dark;
 }
 
@@ -181,16 +186,17 @@
   --danger-soft: #6a2f27;
   --glow: #3f5a35;
   --tile: color-mix(in srgb, var(--accent) 16%, var(--sheet));
-  --shadow: 0 1px 0 rgb(0 0 0 / 0.18), 0 14px 32px -16px rgb(0 0 0 / 0.55);
+  --shadow: -1px 2px 3px -1px rgb(0 0 0 / 0.36), -14px 22px 40px -20px rgb(0 0 0 / 0.6);
   --glass-bg: rgb(83 97 74 / 0.6);
   --glass-sheen: rgb(255 255 255 / 0.08);
   --glass-edge: rgb(255 255 255 / 0.18);
   --glass-line: rgb(255 255 255 / 0.09);
   --grain-opacity: 0.06;
-  --sun: rgb(255 240 160 / 0.2);
+  --sun: rgb(255 240 160 / 0.07);
   --shade: rgb(22 32 14 / 0.46);
   --gloss: rgb(255 252 214 / 0.12);
   --rim: rgb(255 253 226 / 0.5);
+  --pattern: url('./light/olive.webp');
   color-scheme: dark;
 }
 
@@ -396,8 +402,15 @@
   backdrop-filter: saturate(180%) blur(28px);
   border: 1px solid var(--glass-line);
   box-shadow:
+    inset -1px 1px 0 var(--glass-edge),
+    inset 1px -1px 0 rgb(0 0 0 / 0.04),
+    var(--shadow);
+}
+
+/* The top bar runs edge to edge, so it has no side to light. */
+header.glass {
+  box-shadow:
     inset 0 1px 0 var(--glass-edge),
-    inset 0 -1px 0 rgb(0 0 0 / 0.03),
     var(--shadow);
 }
 
@@ -410,15 +423,31 @@
 }
 
 /*
- * Light. Every theme is lit the same way: a low sun outside the top right
- * corner, shade falling away to the bottom left. --light is that pair, used by
- * the page and the launch animation so they match. It's still and painted
- * once, so it costs a phone nothing.
+ * Light. One low sun, outside the top right corner, and everything obeys it:
+ *   - the page glows at the top right and falls into shade at the bottom left;
+ *   - each theme's sun shines through something different (--pattern, drawn by
+ *     scripts/make-light.mjs), always from the same place, at the same slant,
+ *     size and strength;
+ *   - edges facing the sun are lit (top and right), and shadows fall the other
+ *     way (down and to the left).
+ * It's still and painted once, so it costs a phone nothing. --light is the glow
+ * and shade, shared with the launch animation.
  */
 :root {
   --light:
     radial-gradient(115% 62% at 104% -6%, var(--sun), color-mix(in srgb, var(--sun) 34%, transparent) 38%, transparent 72%),
     linear-gradient(to bottom left, transparent 24%, var(--shade));
+}
+:root {
+  /* how much of a card is card, and how much is the light behind it */
+  --pane: 80%;
+  --film: 0.7;
+  --shine: rgb(255 255 255 / 0.34);
+}
+:root[data-scheme='dark'] {
+  --pane: 72%;
+  --film: 0.6;
+  --shine: color-mix(in srgb, var(--accent) 62%, transparent);
 }
 /* The page's light. It sits behind everything, so nothing between it and the
  * screen may have a solid background: <html> is painted, <body> is not. */
@@ -428,46 +457,94 @@
   z-index: -1;
   overflow: hidden;
   pointer-events: none;
-  background: var(--light);
+  background:
+    var(--pattern) top right / clamp(560px, 74vmax, 1180px) auto no-repeat,
+    var(--light);
 }
-/* Two panes of round glass at the right-hand corners, catching the sun on
- * their edges. Everything here is a plain gradient: no blur, no blending. */
+:root {
+  --pane: 84%;
+  --film: 0.5;
+  --shine: rgb(255 255 255 / 0.34);
+}
+:root[data-scheme='dark'] {
+  --pane: 80%;
+  --film: 0.42;
+  --shine: color-mix(in srgb, var(--accent) 62%, transparent);
+}
+/* One pane of round glass in the bottom right corner, catching the last of the
+ * sun on its edge. ::before is the pane; ::after is a short stretch of that edge
+ * where the light splits into soft colours, like the film on the studio's
+ * capsules. Once per screen, faint, never on cards or text. */
 .ambient::before,
 .ambient::after {
   content: '';
   position: absolute;
-  z-index: 1;
   aspect-ratio: 1;
   border-radius: 50%;
-  background:
-    radial-gradient(closest-side, transparent 97.6%, var(--rim) 99.2%, transparent 100%),
-    radial-gradient(closest-side, transparent 58%, color-mix(in srgb, var(--rim) 26%, transparent) 99%, transparent 100%);
+  width: clamp(240px, 32vmax, 520px);
+  right: calc(clamp(240px, 32vmax, 520px) * -0.46);
+  bottom: calc(clamp(240px, 32vmax, 520px) * -0.36);
 }
 .ambient::before {
-  width: clamp(330px, 46vmax, 760px);
-  right: calc(clamp(330px, 46vmax, 760px) * -0.42);
-  top: calc(clamp(330px, 46vmax, 760px) * -0.4);
-  -webkit-mask-image: linear-gradient(to bottom left, transparent 30%, #000 62%, transparent 92%);
-  mask-image: linear-gradient(to bottom left, transparent 30%, #000 62%, transparent 92%);
+  opacity: 0.6;
+  background:
+    radial-gradient(closest-side, transparent 97.6%, var(--rim) 99.2%, transparent 100%),
+    radial-gradient(closest-side, transparent 52%, color-mix(in srgb, var(--rim) 26%, transparent) 99%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to bottom left, #000 8%, transparent 66%);
+  mask-image: linear-gradient(to bottom left, #000 8%, transparent 66%);
 }
 .ambient::after {
-  width: clamp(220px, 30vmax, 480px);
-  right: calc(clamp(220px, 30vmax, 480px) * -0.5);
-  bottom: calc(clamp(220px, 30vmax, 480px) * -0.34);
-  opacity: 0.55;
-  -webkit-mask-image: linear-gradient(to bottom left, #000 8%, transparent 62%);
-  mask-image: linear-gradient(to bottom left, #000 8%, transparent 62%);
+  opacity: var(--film);
+  background: conic-gradient(from 292deg, transparent, #f7b9dc 12deg, #c9c3ff 22deg, #a9dcff 32deg, #b9f2d6 42deg, #fbe7a8 52deg, transparent 66deg);
+  -webkit-mask-image: radial-gradient(closest-side, transparent 97%, #000 98.7%, #000 99.4%, transparent 100%);
+  mask-image: radial-gradient(closest-side, transparent 97%, #000 98.7%, #000 99.4%, transparent 100%);
 }
-/* Cards catch the same light: a soft shine in the top right corner, a bright
- * top edge, a touch of shade at the bottom left. */
+
+/* Cards are frosted panes: the light on the page shows through them softly and
+ * stays put while they scroll across it. No blur, so scrolling stays cheap.
+ * Lit along the top and right, a glow just inside that corner. */
 .gloss {
+  background-color: color-mix(in srgb, var(--sheet) var(--pane), transparent);
   background-image:
     radial-gradient(75% 130% at 100% 0%, var(--gloss), transparent 62%),
     linear-gradient(to bottom left, transparent 45%, color-mix(in srgb, var(--shade) 22%, transparent));
   box-shadow:
-    inset 0 1px 0 var(--glass-edge),
+    inset -1px 1px 0 var(--glass-edge),
+    inset -10px 10px 22px -18px var(--rim),
     var(--shadow);
 }
+
+/* Main buttons: flat, with the same lit edge. Letting go sends one soft shine
+ * across, from the sun's side. */
+.lit {
+  position: relative;
+  overflow: hidden;
+  box-shadow:
+    inset -1px 1px 0 rgb(255 255 255 / 0.24),
+    inset 1px -1px 0 rgb(0 0 0 / 0.14),
+    -4px 9px 18px -10px rgb(0 0 0 / 0.5);
+}
+.lit:disabled {
+  box-shadow: none;
+}
+.lit::after {
+  content: '';
+  position: absolute;
+  inset: -20% 0;
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent 22%, var(--shine), transparent 78%);
+  transform: translateX(-130%) skewX(-22deg);
+  transition: transform 620ms var(--ease-out);
+}
+.lit:active:not(:disabled)::after,
+.group:active .lit::after {
+  transform: translateX(130%) skewX(-22deg);
+  transition: none;
+}
+:root[data-motion='off'] .lit::after {
+  display: none;
+}
+
 /* Paper grain over the whole app. */
 body::after {
   content: '';

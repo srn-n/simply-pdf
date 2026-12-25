@@ -181,6 +181,15 @@ describe('theme colours agree everywhere Android or the page paints before React
     for (const t of ['sun', 'shade', 'gloss', 'rim']) expect(css.match(new RegExp(`--${t}: `, 'g'))?.length, t).toBe(6);
   });
 
+  it('every theme has its own light pattern, small enough for a phone', async () => {
+    const { THEMES } = await import('../src/lib/store');
+    for (const t of THEMES) {
+      const block = css.match(new RegExp(`\\[data-theme='${t.id}'\\]\\s*\\{([^}]*)\\}`))![1];
+      expect(block, t.id).toContain(`--pattern: url('./light/${t.id}.webp');`);
+      expect(readFileSync(join(root, `src/light/${t.id}.webp`)).length, t.id).toBeLessThan(60_000);
+    }
+  });
+
   it('theme-init.js and store.ts open removed themes as the same new one', () => {
     const store = readFileSync(join(root, 'src/lib/store.ts'), 'utf8');
     const map = (s: string) => s.match(/legacy[^=]*= (\{[^}]*\})/)![1];

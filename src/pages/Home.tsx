@@ -39,7 +39,7 @@ export function ToolIndex() {
                 return (
                   <li key={t.id} className="rise" style={{ '--i': n } as React.CSSProperties}>
                     <Link to={`/${t.slug}`} className="row-pop group flex min-h-16 items-center gap-3.5 px-3.5 py-3 transition-colors active:bg-sunk/60">
-                      <span className="tile flex size-11 shrink-0 items-center justify-center rounded-[14px] bg-tile text-ink shadow-[inset_0_1px_0_rgb(255_255_255/0.35)]">
+                      <span className="tile flex size-11 shrink-0 items-center justify-center rounded-[14px] bg-tile text-ink shadow-[inset_-1px_1px_0_rgb(255_255_255/0.35)]">
                         <ToolIcon name={t.icon} className="size-5" />
                       </span>
                       <span className="min-w-0 flex-1">
