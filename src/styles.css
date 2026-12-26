@@ -278,6 +278,28 @@
   input[type='range'] {
     accent-color: var(--ink);
   }
+  /* Drawing areas always have a pointer of their own. Without one they take
+   * over the "none" the website puts on the page (see .wc below), and the
+   * pointer vanishes over them. */
+  canvas,
+  .touch-none {
+    cursor: crosshair;
+  }
+  /* The real file box is hidden, so its label shows the keyboard focus. */
+  input[type='file']:focus-visible + label,
+  label:has(> input[type='file']:focus-visible) {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+  }
+}
+
+/* iPhones zoom the whole page in when you tap a box with text under 16 px. */
+@supports (-webkit-touch-callout: none) {
+  input:not(.text-xl, .text-4xl),
+  select,
+  textarea:not([readonly]) {
+    font-size: 16px;
+  }
 }
 
 /* Numbers that matter are set in the mono and never jiggle as they change. */

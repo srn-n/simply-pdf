@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Check } from 'lucide-react';
 import { splitPdf, type SplitPlan } from '../lib/pdf/engine';
-import { chunkRanges, describeRange, parsePageRanges } from '../lib/pdf/ranges';
+import { chunkRanges, describeRange, halves, parsePageRanges } from '../lib/pdf/ranges';
 import { toBlob, type Saveable } from '../lib/platform';
 import { indicesToRanges, plural } from '../lib/format';
 import { PdfGate } from '../components/PdfGate';
@@ -9,9 +9,9 @@ import { PageThumb } from '../components/PageThumb';
 import { ResultView } from '../components/ResultView';
 import { FileHeader, Workspace } from '../components/Workspace';
 import { useJob, type LoadedPdf } from '../components/hooks';
-import { Button, Field, Notice, Segmented, Switch, cx, inputClass } from '../components/ui';
+import { Button, Field, Notice, NumberInput, Segmented, Switch, cx, inputClass } from '../components/ui';
 import { baseName } from '../lib/pdf/engine';
-import { tapWord } from '../lib/edition';
+import { rangeKeyboard, tapWord } from '../lib/edition';
 
 export default function SplitTool() {
   const [file, setFile] = useState<File | null>(null);
@@ -24,7 +24,7 @@ export default function SplitTool() {
 
 function SplitWorkspace({ doc, onClear }: { doc: LoadedPdf; onClear: () => void }) {
   const [mode, setMode] = useState<'ranges' | 'every'>('ranges');
-  const [text, setText] = useState(doc.pages > 1 ? `1-${Math.ceil(doc.pages / 2)}, ${Math.ceil(doc.pages / 2) + 1}-${doc.pages}` : '1');
+  const [text, setText] = useState(() => halves(doc.pages));
   const [combine, setCombine] = useState(false);
   const [every, setEvery] = useState(1);
   const job = useJob<Saveable[]>();
@@ -139,7 +139,7 @@ function SplitWorkspace({ doc, onClear }: { doc: LoadedPdf; onClear: () => void 
                   id="ranges"
                   className={cx(inputClass, 'num text-sm')}
                   value={text}
-                  inputMode="numeric"
+                  inputMode={rangeKeyboard()}
                   autoComplete="off"
                   spellCheck={false}
                   onChange={(e) => setText(e.target.value)}
@@ -151,15 +151,7 @@ function SplitWorkspace({ doc, onClear }: { doc: LoadedPdf; onClear: () => void 
             </div>
           ) : (
             <Field label="Pages per file" htmlFor="every" hint={`Makes ${plural(chunkRanges(doc.pages, every).length, 'file')}.`}>
-              <input
-                id="every"
-                type="number"
-                min={1}
-                max={doc.pages}
-                value={every}
-                onChange={(e) => setEvery(Math.max(1, Math.min(doc.pages, Number(e.target.value) || 1)))}
-                className={cx(inputClass, 'num text-sm')}
-              />
+              <NumberInput id="every" min={1} max={doc.pages} value={every} onChange={setEvery} />
             </Field>
           )}
           {canRun && (
@@ -169,8 +161,8 @@ function SplitWorkspace({ doc, onClear }: { doc: LoadedPdf; onClear: () => void 
                 {(mode === 'ranges' && combine
                   ? [`1 file · ${plural(selected.size, 'page')}`]
                   : parts.slice(0, 6).map((r) => `Pages ${describeRange(r)}`)
-                ).map((l) => (
-                  <li key={l}>{l}</li>
+                ).map((l, i) => (
+                  <li key={i}>{l}</li>
                 ))}
                 {!(mode === 'ranges' && combine) && parts.length > 6 && <li>…and {parts.length - 6} more</li>}
               </ul>

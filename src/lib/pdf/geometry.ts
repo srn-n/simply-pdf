@@ -43,3 +43,24 @@ export function visualFrame(page: PDFPage): VisualFrame {
 
   return { width: swapped ? h : w, height: swapped ? w : h, rotation, toUser };
 }
+
+/**
+ * Keeps a stamp (a signature) on the page. Everything is a fraction of the
+ * page as displayed: x and y from its top left corner. `ratio` is the
+ * picture's width / height, `aspect` the page's. The preview and the saved
+ * file both use this, so what you see is what you get.
+ */
+export function fitBox(box: { x: number; y: number; width: number }, ratio: number, aspect: number) {
+  let width = Math.min(1, Math.max(0.01, box.width));
+  let height = (width * aspect) / ratio;
+  if (height > 1) {
+    height = 1;
+    width = ratio / aspect;
+  }
+  return {
+    x: Math.min(1 - width, Math.max(0, box.x)),
+    y: Math.min(1 - height, Math.max(0, box.y)),
+    width,
+    height,
+  };
+}

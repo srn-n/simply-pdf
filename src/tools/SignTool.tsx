@@ -1,13 +1,14 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight, Copy, X } from 'lucide-react';
 import { baseName, stampImage, type Placement } from '../lib/pdf/engine';
+import { fitBox } from '../lib/pdf/geometry';
 import { toBlob, type Saveable } from '../lib/platform';
 import { plural } from '../lib/format';
 import { PdfGate } from '../components/PdfGate';
 import { ResultView } from '../components/ResultView';
 import { FileHeader, Workspace } from '../components/Workspace';
 import { DrawPad, TypePad, UploadPad, type Signature } from '../components/SignaturePad';
-import { getThumb, useElementWidth, useJob, type LoadedPdf } from '../components/hooks';
+import { getThumb, useElementWidth, useJob, usePageSize, type LoadedPdf } from '../components/hooks';
 import { Button, IconButton, Notice, Segmented, Sheet } from '../components/ui';
 import { WEB_BUILD } from '../lib/edition';
 
@@ -21,6 +22,8 @@ export default function SignTool() {
 }
 
 type Box = Omit<Placement, 'page'>;
+type Mode = 'draw' | 'type' | 'upload';
+const NONE: Record<Mode, Signature | null> = { draw: null, type: null, upload: null };
 
 function dataUrlToBytes(url: string): Uint8Array {
   const bin = atob(url.slice(url.indexOf(',') + 1));
@@ -28,30 +31,25 @@ function dataUrlToBytes(url: string): Uint8Array {
 }
 
 function SignWorkspace({ doc, onClear }: { doc: LoadedPdf; onClear: () => void }) {
-  const [mode, setMode] = useState<'draw' | 'type' | 'upload'>('draw');
-  const [sig, setSig] = useState<Signature | null>(null);
+  const [mode, setMode] = useState<Mode>('draw');
+  // Drawing, typing and uploading each keep their own, so changing your mind loses nothing.
+  const [sigs, setSigs] = useState(NONE);
+  const sig = sigs[mode];
   const [page, setPage] = useState(0);
   const [boxes, setBoxes] = useState<Record<number, Box>>({});
   const job = useJob<Saveable>();
-  const onSig = useCallback((s: Signature | null) => setSig(s), []);
+  const onSig = useMemo(() => {
+    const keep = (m: Mode) => (s: Signature | null) => setSigs((all) => (all[m] === s ? all : { ...all, [m]: s }));
+    return { draw: keep('draw'), type: keep('type'), upload: keep('upload') };
+  }, []);
+  const size = usePageSize(doc.pdf, page + 1);
 
   const placed = Object.keys(boxes).length;
+  const here = !!sig && !!boxes[page];
 
-  if (job.state.status === 'done') {
-    return (
-      <ResultView
-        tool="sign"
-        outputs={[job.state.result]}
-        headline="Signed"
-        summary={`Your signature is on ${plural(placed, 'page')}.`}
-        onReset={job.reset}
-        resetLabel="Back to the document"
-      />
-    );
-  }
-
-  const place = (p: number) =>
-    setBoxes((b) => ({ ...b, [p]: b[p] ?? b[page] ?? { x: 0.56, y: 0.78, width: 0.3 } }));
+  // Bottom right, where signatures usually go. A tall one starts smaller, so it doesn't fill the page.
+  const start = (): Box => ({ x: 0.56, y: 0.78, width: Math.min(0.3, sig && size ? (0.2 * sig.ratio * size.h) / size.w : 0.3) });
+  const place = (p: number) => setBoxes((b) => ({ ...b, [p]: b[p] ?? start() }));
 
   const run = () =>
     job.run(async () => {
@@ -61,7 +59,7 @@ function SignWorkspace({ doc, onClear }: { doc: LoadedPdf; onClear: () => void }
       return { name: `${baseName(doc.file.name)} (signed).pdf`, blob: toBlob(bytes) };
     });
 
-  return (
+  const workspace = (
     <Workspace
       job={job.state}
       main={
@@ -87,16 +85,23 @@ function SignWorkspace({ doc, onClear }: { doc: LoadedPdf; onClear: () => void }
             </IconButton>
             <span className="num text-xs text-ink-2">
               Page {page + 1} of {doc.pages}
-              {boxes[page] && ' · signed'}
+              {here && ' · signed'}
             </span>
             <IconButton label="Next page" disabled={page >= doc.pages - 1} onClick={() => setPage((p) => p + 1)}>
               <ChevronRight className="size-5" />
             </IconButton>
           </div>
-          {WEB_BUILD && !boxes[page] && (
+          {WEB_BUILD && !here && (
             <p className="px-1 text-center text-xs leading-relaxed text-ink-3">
               {doc.pages > 1 ? 'Use the arrows to go to the page you want to sign. ' : ''}
-              {sig ? `Then press Place on page ${page + 1} and drag the signature where it goes.` : 'First make your signature on the right.'}
+              {sig ? (
+                `Then press Place on page ${page + 1} and drag the signature where it goes.`
+              ) : (
+                <>
+                  First make your signature <span className="lg:hidden">below</span>
+                  <span className="hidden lg:inline">on the right</span>.
+                </>
+              )}
             </p>
           )}
         </>
@@ -106,22 +111,27 @@ function SignWorkspace({ doc, onClear }: { doc: LoadedPdf; onClear: () => void }
           <Segmented
             label="Signature"
             value={mode}
-            onChange={(m) => {
-              setMode(m);
-              setSig(null);
-            }}
+            onChange={setMode}
             options={[
               { value: 'draw', label: 'Draw' },
               { value: 'type', label: 'Type' },
               { value: 'upload', label: 'Upload' },
             ]}
           />
-          {mode === 'draw' && <DrawPad onChange={onSig} />}
-          {mode === 'type' && <TypePad onChange={onSig} />}
-          {mode === 'upload' && <UploadPad onChange={onSig} />}
+          <div>
+            <div hidden={mode !== 'draw'}>
+              <DrawPad onChange={onSig.draw} />
+            </div>
+            <div hidden={mode !== 'type'}>
+              <TypePad onChange={onSig.type} />
+            </div>
+            <div hidden={mode !== 'upload'}>
+              <UploadPad onChange={onSig.upload} />
+            </div>
+          </div>
           <div className="space-y-2">
             <Button className="w-full" disabled={!sig} onClick={() => place(page)}>
-              {boxes[page] ? 'Placed on this page' : `Place on page ${page + 1}`}
+              {here ? 'Placed on this page' : `Place on page ${page + 1}`}
             </Button>
             {doc.pages > 1 && (
               <Button
@@ -131,7 +141,7 @@ function SignWorkspace({ doc, onClear }: { doc: LoadedPdf; onClear: () => void }
                 disabled={!sig}
                 icon={<Copy className="size-3.5" aria-hidden />}
                 onClick={() => {
-                  const template = boxes[page] ?? { x: 0.56, y: 0.78, width: 0.3 };
+                  const template = boxes[page] ?? start();
                   setBoxes(Object.fromEntries(Array.from({ length: doc.pages }, (_, i) => [i, template])));
                 }}
               >
@@ -151,6 +161,24 @@ function SignWorkspace({ doc, onClear }: { doc: LoadedPdf; onClear: () => void }
         </Button>
       }
     />
+  );
+
+  // The document stays underneath the result, only hidden, so "Back to the
+  // document" finds the signature, the page and every placement as they were.
+  return (
+    <>
+      {job.state.status === 'done' && (
+        <ResultView
+          tool="sign"
+          outputs={[job.state.result]}
+          headline="Signed"
+          summary={`Your signature is on ${plural(placed, 'page')}.`}
+          onReset={job.reset}
+          resetLabel="Back to the document"
+        />
+      )}
+      <div hidden={job.state.status === 'done'}>{workspace}</div>
+    </>
   );
 }
 
@@ -187,40 +215,38 @@ function PageStage({
   }, [doc.pdf, page]);
 
   const height = img ? width / img.aspect : 0;
-  const boxH = box && sig && height ? (box.width * width) / sig.ratio / height : 0;
+  // As it will be saved: kept on the page, whatever its shape.
+  const shown = box && sig && img ? fitBox(box, sig.ratio, img.aspect) : null;
 
   const onDown = (mode: 'move' | 'resize') => (e: React.PointerEvent) => {
-    if (!box) return;
+    if (!shown || e.button !== 0) return;
     e.stopPropagation();
     e.currentTarget.setPointerCapture(e.pointerId);
-    drag.current = { mode, sx: e.clientX, sy: e.clientY, start: box };
+    drag.current = { mode, sx: e.clientX, sy: e.clientY, start: { x: shown.x, y: shown.y, width: shown.width } };
   };
   const onMove = (e: React.PointerEvent) => {
     const d = drag.current;
-    if (!d || !sig || !width || !height) return;
+    if (!d || !sig || !img || !width || !height) return;
     const dx = (e.clientX - d.sx) / width;
     const dy = (e.clientY - d.sy) / height;
     if (d.mode === 'move') {
-      const h = (d.start.width * width) / sig.ratio / height;
-      onBox({
-        ...d.start,
-        x: Math.min(1 - d.start.width, Math.max(0, d.start.x + dx)),
-        y: Math.min(1 - h, Math.max(0, d.start.y + dy)),
-      });
+      const { x, y } = fitBox({ ...d.start, x: d.start.x + dx, y: d.start.y + dy }, sig.ratio, img.aspect);
+      onBox({ ...d.start, x, y });
     } else {
-      const w = Math.min(1 - d.start.x, Math.max(0.06, d.start.width + dx));
-      const h = (w * width) / sig.ratio / height;
-      if (d.start.y + h <= 1) onBox({ ...d.start, width: w });
+      // As big as the pointer says, up to the page's right and bottom edges.
+      const room = Math.min(1 - d.start.x, ((1 - d.start.y) * sig.ratio) / img.aspect);
+      onBox({ ...d.start, width: Math.min(room, Math.max(0.06, d.start.width + dx)) });
     }
   };
   const nudge = (e: React.KeyboardEvent) => {
-    if (!box) return;
+    if (!shown || !sig || !img) return;
     const step = e.shiftKey ? 0.05 : 0.01;
     const moves: Record<string, [number, number]> = { ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, -step], ArrowDown: [0, step] };
     const m = moves[e.key];
     if (!m) return;
     e.preventDefault();
-    onBox({ ...box, x: Math.min(1 - box.width, Math.max(0, box.x + m[0])), y: Math.min(1 - boxH, Math.max(0, box.y + m[1])) });
+    const { x, y, width: w } = fitBox({ x: shown.x + m[0], y: shown.y + m[1], width: shown.width }, sig.ratio, img.aspect);
+    onBox({ x, y, width: w });
   };
 
   return (
@@ -231,7 +257,7 @@ function PageStage({
         ) : (
           <div className="absolute inset-0 animate-pulse rounded bg-sunk" />
         )}
-        {box && sig && height > 0 && (
+        {shown && sig && height > 0 && (
           <div
             role="button"
             tabIndex={0}
@@ -242,7 +268,7 @@ function PageStage({
             onPointerCancel={() => (drag.current = null)}
             onKeyDown={nudge}
             className="group absolute cursor-move touch-none rounded-sm outline-1 outline-accent outline-dashed hover:outline-2 focus-visible:outline-2"
-            style={{ left: `${box.x * 100}%`, top: `${box.y * 100}%`, width: `${box.width * 100}%`, height: `${boxH * 100}%` }}
+            style={{ left: `${shown.x * 100}%`, top: `${shown.y * 100}%`, width: `${shown.width * 100}%`, height: `${shown.height * 100}%` }}
           >
             <img src={sig.dataUrl} alt="" draggable={false} className="pointer-events-none size-full" />
             <button

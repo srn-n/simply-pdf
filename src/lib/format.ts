@@ -15,6 +15,12 @@ export function percentSaved(before: number, after: number): number {
   return Math.round(((before - after) / before) * 100);
 }
 
+/** "55% smaller". Never "0% smaller" for a small win, or "100% smaller" for a big one. */
+export function savedLabel(before: number, after: number): string {
+  const pct = percentSaved(before, after);
+  return pct < 1 ? 'Less than 1% smaller' : `${Math.min(99, pct)}% smaller`;
+}
+
 /** 0-based sorted indices to a compact "1-3, 5" string. */
 export function indicesToRanges(indices: number[]): string {
   const sorted = [...new Set(indices)].sort((a, b) => a - b);

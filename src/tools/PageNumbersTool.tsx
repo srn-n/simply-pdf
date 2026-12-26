@@ -7,7 +7,7 @@ import { PagePreview } from '../components/PagePreview';
 import { ResultView } from '../components/ResultView';
 import { FileHeader, Workspace } from '../components/Workspace';
 import { useJob, type LoadedPdf } from '../components/hooks';
-import { Button, Field, Segmented, Switch, cx, inputClass } from '../components/ui';
+import { Button, Field, NumberInput, Segmented, Switch, cx } from '../components/ui';
 import { tapWord } from '../lib/edition';
 
 const FORMATS = [
@@ -155,14 +155,7 @@ function NumbersWorkspace({ doc, onClear }: { doc: LoadedPdf; onClear: () => voi
             ]}
           />
           <Field label="First number" htmlFor="start-at">
-            <input
-              id="start-at"
-              type="number"
-              min={0}
-              value={opts.startAt}
-              onChange={(e) => set('startAt', Math.max(0, Math.floor(Number(e.target.value) || 0)))}
-              className={cx(inputClass, 'num text-sm')}
-            />
+            <NumberInput id="start-at" min={0} max={99999} value={opts.startAt} onChange={(v) => set('startAt', v)} />
           </Field>
           {doc.pages > 1 && <Switch checked={opts.skipFirst} onChange={(v) => set('skipFirst', v)} label="Skip first page" hint="Leave the cover page without a number." />}
         </>

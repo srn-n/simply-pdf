@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Eraser } from 'lucide-react';
 import { baseName, readMetadata, stripMetadata, writeMetadata, type MetadataEdit, type PdfMetadata } from '../lib/pdf/engine';
 import { toBlob, type Saveable } from '../lib/platform';
+import { plural } from '../lib/format';
 import { PdfGate } from '../components/PdfGate';
 import { ResultView } from '../components/ResultView';
 import { FileHeader, Workspace } from '../components/Workspace';
@@ -52,7 +53,13 @@ function Inspector({ doc, onClear }: { doc: LoadedPdf; onClear: () => void }) {
     );
   }
 
-  if (error) return <Notice tone="error">{error}</Notice>;
+  if (error)
+    return (
+      <Sheet className="space-y-4 p-5">
+        <Notice tone="error">{error}</Notice>
+        <Button onClick={onClear}>Choose another file</Button>
+      </Sheet>
+    );
 
   const rows: [string, string][] = meta
     ? [
@@ -82,7 +89,7 @@ function Inspector({ doc, onClear }: { doc: LoadedPdf; onClear: () => void }) {
               <p className="eyebrow">Hidden inside this file</p>
               {meta && (
                 <p className="mt-1 text-sm text-ink-2">
-                  {found === 0 ? 'Nothing much. This file is already quite clean.' : `${found} details anyone you send it to can read.`}
+                  {found === 0 ? 'Nothing much. This file is already quite clean.' : `${plural(found, 'detail')} anyone you send it to can read.`}
                 </p>
               )}
             </div>

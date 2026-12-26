@@ -38,6 +38,7 @@ No accounts, no ads, no tracking, no guesswork:
 - 2026-12-24: the themes are now Paper, Smokey Lavender, Midnight Slate, Burgundy Rose, Warm Mocha and Forest & Olive. The five new page colours are the owner's exact values. See `docs/changes/2026-12-24-new-themes.md`.
 - 2026-12-24: every theme has light from the top right, shade to the bottom left and glass at the right-hand corners; Paper is now grey-white `#ebecee`. See `docs/changes/2026-12-24-light-and-shade.md`.
 - 2026-12-26: each theme has its own window light (`src/light/*.webp`, drawn by `npm run light`), cards are frosted, and every edge and shadow follows one sun at the top right. See `docs/changes/2026-12-26-window-light.md`.
+- 2026-12-26: every tool was used and checked. The signature pad has a pen pointer, Organize's buttons no longer slide under the next card, and 18 smaller bugs were fixed. See `docs/changes/2026-12-26-tool-check.md`.
 
 ## Open items
 

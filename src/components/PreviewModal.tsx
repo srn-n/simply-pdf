@@ -47,17 +47,19 @@ export function PreviewModal({ file, onClose }: { file: Saveable; onClose: () =>
 
   return (
     <div role="dialog" aria-modal="true" aria-label={`Preview of ${file.name}`} className="fixed inset-0 z-50 flex flex-col bg-sunk">
-      <header className="safe-top flex items-center gap-3 border-b border-rule bg-paper px-4 py-2.5">
-        <div className="min-w-0 flex-1">
-          <p className="truncate text-sm font-semibold">{file.name}</p>
-          <p className="num text-[11px] text-ink-3">
-            {formatBytes(file.blob.size)}
-            {pdf && ` · ${plural(pdf.numPages, 'page')}`}
-          </p>
+      <header className="safe-top border-b border-rule bg-paper">
+        <div className="flex items-center gap-3 px-4 py-2.5">
+          <div className="min-w-0 flex-1">
+            <p className="truncate text-sm font-semibold">{file.name}</p>
+            <p className="num text-[11px] text-ink-3">
+              {formatBytes(file.blob.size)}
+              {pdf && ` · ${plural(pdf.numPages, 'page')}`}
+            </p>
+          </div>
+          <IconButton label="Close preview" onClick={onClose} data-autofocus>
+            <X className="size-5" />
+          </IconButton>
         </div>
-        <IconButton label="Close preview" onClick={onClose} data-autofocus>
-          <X className="size-5" />
-        </IconButton>
       </header>
       <div className="flex-1 overflow-y-auto overscroll-contain px-4 py-6">
         {error && <Notice tone="error" className="mx-auto max-w-md">{error}</Notice>}

@@ -152,7 +152,7 @@ export async function shareFile(file: Saveable): Promise<SaveOutcome> {
     if (/abort|cancel/i.test(msg)) return { ok: false, message: '' };
     return {
       ok: false,
-      message: isNative ? 'Sharing is not available here. Use Save instead.' : 'Sharing is not available in this browser. Use Download instead.',
+      message: isNative ? 'Sharing is not available here. Use Save instead.' : 'Sharing is not available in this browser. Use Save instead.',
     };
   }
 }

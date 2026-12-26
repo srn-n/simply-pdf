@@ -74,7 +74,7 @@ export default function MergeTool() {
         <>
           <div className="flex items-center justify-between gap-3 px-1">
             <p className="text-sm text-ink-2">
-              <span className="num text-ink">{items.length}</span> files · drag to reorder
+              <span className="num text-ink">{items.length}</span> {items.length === 1 ? 'file' : 'files · drag to reorder'}
             </p>
             <Button
               variant="ghost"
@@ -137,7 +137,7 @@ export default function MergeTool() {
       }
       action={
         <Button variant="primary" size="lg" className="w-full" busy={job.busy} disabled={items.length < 2 || broken.length > 0} onClick={merge}>
-          Merge {items.length} files
+          {items.length < 2 ? 'Merge files' : `Merge ${items.length} files`}
         </Button>
       }
     />

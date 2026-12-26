@@ -29,6 +29,8 @@ export function QuickStart({ compact }: { compact?: boolean }) {
       navigate(`/${TOOL_BY_ID['jpg-to-pdf'].slug}`);
       return;
     }
+    const photos = usable.length - pdfs.length;
+    if (photos) toast(`${plural(photos, 'image')} left out. To turn images into a PDF, open them without a PDF.`, 'error');
     setFiles(pdfs);
   };
 

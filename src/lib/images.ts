@@ -2,6 +2,14 @@ import { PdfError, type PreparedImage } from './pdf/engine';
 
 const MAX_SIDE = 3508; // A4 at 300 dpi; plenty for print, keeps files sane.
 
+/** What to say when the browser can't open a picture. */
+export function cannotOpenImage(file: File): string {
+  const heic = /hei[cf]$/i.test(file.name) || /hei[cf]/i.test(file.type);
+  return heic
+    ? `${file.name} is a HEIC photo, which this browser can't open. Share it as JPG from your Photos app first.`
+    : `${file.name} could not be opened as an image.`;
+}
+
 /**
  * Turns any image the browser can decode into JPEG or PNG bytes that pdf-lib
  * can embed, with camera (EXIF) rotation applied so phone photos are upright.
@@ -11,12 +19,7 @@ export async function prepareImage(file: File): Promise<PreparedImage> {
   try {
     bitmap = await createImageBitmap(file, { imageOrientation: 'from-image' });
   } catch {
-    const heic = /hei[cf]$/i.test(file.name) || /hei[cf]/i.test(file.type);
-    throw new PdfError(
-      heic
-        ? `${file.name} is a HEIC photo, which this browser can't open. Share it as JPG from your Photos app first.`
-        : `${file.name} could not be opened as an image.`,
-    );
+    throw new PdfError(cannotOpenImage(file));
   }
   const scale = Math.min(1, MAX_SIDE / Math.max(bitmap.width, bitmap.height));
   const width = Math.round(bitmap.width * scale);

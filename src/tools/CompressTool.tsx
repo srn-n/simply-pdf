@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { baseName, optimizeLossless, type CompressResult } from '../lib/pdf/engine';
 import { compressAsImages, type RasterPreset } from '../lib/pdf/render';
 import { toBlob } from '../lib/platform';
-import { formatBytes, percentSaved } from '../lib/format';
+import { formatBytes, savedLabel } from '../lib/format';
 import { PdfGate } from '../components/PdfGate';
 import { ResultView } from '../components/ResultView';
 import { FileHeader, Workspace } from '../components/Workspace';
@@ -29,13 +29,12 @@ function CompressWorkspace({ doc, onClear }: { doc: LoadedPdf; onClear: () => vo
 
   if (job.state.status === 'done') {
     const r = job.state.result;
-    const pct = percentSaved(r.originalSize, r.newSize);
     return (
       <ResultView
         tool="compress"
         outputs={[{ name: r.changed ? `${baseName(doc.file.name)} (compressed).pdf` : doc.file.name, blob: toBlob(r.bytes) }]}
         record={r.changed}
-        headline={r.changed ? `${pct}% smaller` : 'This PDF is already as small as it gets'}
+        headline={r.changed ? savedLabel(r.originalSize, r.newSize) : 'This PDF is already as small as it gets'}
         summary={
           r.changed ? undefined : (
             <>

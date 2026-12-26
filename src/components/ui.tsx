@@ -1,4 +1,4 @@
-import { forwardRef, useId, useRef, type ButtonHTMLAttributes, type ReactNode } from 'react';
+import { forwardRef, useEffect, useId, useRef, useState, type ButtonHTMLAttributes, type ReactNode } from 'react';
 import { LoaderCircle } from 'lucide-react';
 import { WEB_BUILD } from '../lib/edition';
 
@@ -182,6 +182,34 @@ export function Field({ label, hint, children, htmlFor }: { label: string; hint?
 
 export const inputClass =
   'w-full rounded-xl border border-rule bg-paper px-3.5 py-2.5 text-[15px] text-ink placeholder:text-ink-3 transition-colors focus:border-ink focus:outline-none';
+
+/**
+ * A box for a whole number that can be cleared and typed again. The value only
+ * changes when what's typed is a number in range; leaving the box tidies it.
+ */
+export function NumberInput({ id, value, min, max = Infinity, onChange }: { id: string; value: number; min: number; max?: number; onChange: (v: number) => void }) {
+  const [text, setText] = useState(String(value));
+  useEffect(() => {
+    setText((t) => (t.trim() !== '' && Number(t) === value ? t : String(value)));
+  }, [value]);
+  return (
+    <input
+      id={id}
+      type="number"
+      inputMode="numeric"
+      min={min}
+      max={Number.isFinite(max) ? max : undefined}
+      value={text}
+      onChange={(e) => {
+        setText(e.target.value);
+        const n = Math.floor(Number(e.target.value));
+        if (e.target.value.trim() !== '' && Number.isFinite(n) && n >= min) onChange(Math.min(max, n));
+      }}
+      onBlur={() => setText(String(value))}
+      className={cx(inputClass, 'num text-sm')}
+    />
+  );
+}
 
 export function Slider({
   label,

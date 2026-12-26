@@ -15,7 +15,7 @@ import {
 } from 'pdf-lib';
 import { chunkRanges, describeRange, rangesToIndices, type PageRange } from './ranges';
 import { sanitizeForFont, wrapLine } from './text';
-import { normalizeRotation, visualFrame } from './geometry';
+import { fitBox, normalizeRotation, visualFrame } from './geometry';
 
 export const PRODUCER = 'Simply PDF (on-device)';
 
@@ -252,6 +252,20 @@ export interface WatermarkOptions {
   bold?: boolean;
 }
 
+/** Where each copy of a tiled watermark goes: centres in points, from the
+ *  page's bottom left. The live preview uses it too, so it matches the file. */
+export function tilePoints(width: number, height: number, textWidth: number, size: number): [number, number][] {
+  const stepX = Math.max(textWidth * 0.9, size * 4) + size * 2;
+  const stepY = size * 5;
+  const points: [number, number][] = [];
+  let row = 0;
+  for (let cy = -stepY; cy < height + stepY; cy += stepY, row++) {
+    const offset = row % 2 ? stepX / 2 : 0;
+    for (let cx = -stepX + offset; cx < width + stepX; cx += stepX) points.push([cx, cy]);
+  }
+  return points;
+}
+
 export async function watermarkPdf(
   bytes: Uint8Array,
   opts: WatermarkOptions,
@@ -272,15 +286,8 @@ export async function watermarkPdf(
     if (opts.layout === 'centre') {
       drawCentredText(page, text, { font, size, cx: width / 2, cy: height / 2, angle: opts.angle, color, opacity });
     } else {
-      const textWidth = font.widthOfTextAtSize(text, size);
-      const stepX = Math.max(textWidth * 0.9, size * 4) + size * 2;
-      const stepY = size * 5;
-      let row = 0;
-      for (let cy = -stepY; cy < height + stepY; cy += stepY, row++) {
-        const offset = row % 2 ? stepX / 2 : 0;
-        for (let cx = -stepX + offset; cx < width + stepX; cx += stepX) {
-          drawCentredText(page, text, { font, size, cx, cy, angle: opts.angle, color, opacity });
-        }
+      for (const [cx, cy] of tilePoints(width, height, font.widthOfTextAtSize(text, size), size)) {
+        drawCentredText(page, text, { font, size, cx, cy, angle: opts.angle, color, opacity });
       }
     }
     onProgress?.(i + 1, pages.length);
@@ -370,15 +377,10 @@ export async function stampImage(
     if (!page) throw new PdfError(`Page ${p.page + 1} does not exist.`);
     const frame = visualFrame(page);
     // The same box can be copied onto pages of other shapes; keep it on the page.
-    let w = Math.min(1, Math.max(0.01, p.width)) * frame.width;
-    let h = (w * image.height) / image.width;
-    if (h > frame.height) {
-      h = frame.height;
-      w = (h * image.width) / image.height;
-    }
-    const vx = Math.min(frame.width - w, Math.max(0, p.x * frame.width));
-    const vyTop = Math.min(frame.height - h, Math.max(0, p.y * frame.height));
-    const { x, y } = frame.toUser(vx, frame.height - vyTop - h);
+    const box = fitBox(p, image.width / image.height, frame.width / frame.height);
+    const w = box.width * frame.width;
+    const h = box.height * frame.height;
+    const { x, y } = frame.toUser(box.x * frame.width, frame.height - box.y * frame.height - h);
     page.drawImage(image, { x, y, width: w, height: h, rotate: degrees(frame.rotation) });
   }
   return savePdf(doc);
@@ -668,7 +670,10 @@ export async function writeMetadata(bytes: Uint8Array, edit: MetadataEdit): Prom
   apply('Title', edit.title, (v) => doc.setTitle(v));
   apply('Author', edit.author, (v) => doc.setAuthor(v));
   apply('Subject', edit.subject, (v) => doc.setSubject(v));
-  apply('Keywords', edit.keywords, (v) => doc.setKeywords(v.split(/\s*,\s*/).filter(Boolean)));
+  apply('Keywords', edit.keywords, (v) =>
+    // One entry on purpose: pdf-lib joins several with spaces, which loses the commas.
+    doc.setKeywords([v.split(/\s*,\s*/).filter(Boolean).join(', ')]),
+  );
   doc.setModificationDate(new Date());
   return savePdf(doc);
 }

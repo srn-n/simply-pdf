@@ -9,7 +9,7 @@ import { ResultView } from '../components/ResultView';
 import { FileHeader, Workspace } from '../components/Workspace';
 import { useJob, type LoadedPdf } from '../components/hooks';
 import { Button, IconButton, Notice, cx } from '../components/ui';
-import { tapWord } from '../lib/edition';
+import { WEB_BUILD, tapWord } from '../lib/edition';
 
 interface Card {
   key: number;
@@ -145,7 +145,9 @@ function OrganizeWorkspace({ doc, variant, onClear }: { doc: LoadedPdf; variant:
             {variant === 'organize' ? 'Hold the grip to drag a page, or use the arrows. ' : `${tapWord()} a page to turn it. `}
             Nothing changes until you save.
           </p>
-          <ol className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-4">
+          {/* The website has the tool list beside this, so on a desktop the column is
+              narrow: as many cards as fit with room for their four buttons. */}
+          <ol className={cx('grid grid-cols-2 gap-3 sm:grid-cols-3', WEB_BUILD ? 'lg:grid-cols-[repeat(auto-fill,minmax(8.5rem,1fr))]' : 'xl:grid-cols-4')}>
             {cards.map((c, i) => (
               <li
                 key={c.key}
@@ -178,30 +180,32 @@ function OrganizeWorkspace({ doc, variant, onClear }: { doc: LoadedPdf; variant:
                 {c.deleted && (
                   <span className="absolute inset-x-2.5 top-1/3 text-center text-xs font-semibold text-danger">Will be removed</span>
                 )}
-                <div className="mt-2 flex items-center justify-between gap-1">
-                  <span className="num pl-1 text-[11px] text-ink-2">
+                {/* Four buttons share the card's width under the page number, so they
+                    can never slide out of the card and under the next one. */}
+                <div className={cx('mt-2', variant === 'organize' ? 'space-y-1' : 'flex items-center justify-between gap-1')}>
+                  <span className={cx('num pl-1 text-[11px] text-ink-2', variant === 'organize' && 'block')}>
                     {c.deleted ? '–' : kept.indexOf(c) + 1}
                     {c.source !== kept.indexOf(c) && !c.deleted && <span className="text-ink-3"> · was {c.source + 1}</span>}
                   </span>
-                  <span className="flex">
+                  <span className={variant === 'organize' ? 'grid grid-cols-4' : 'flex'}>
                     {variant === 'organize' && (
                       <>
-                        <IconButton label={`Move page ${c.source + 1} earlier`} className="size-8" disabled={i === 0} onClick={() => move(i, i - 1)}>
+                        <IconButton label={`Move page ${c.source + 1} earlier`} className="w-full" disabled={i === 0} onClick={() => move(i, i - 1)}>
                           <ArrowLeft className="size-3.5" />
                         </IconButton>
-                        <IconButton label={`Move page ${c.source + 1} later`} className="size-8" disabled={i === cards.length - 1} onClick={() => move(i, i + 1)}>
+                        <IconButton label={`Move page ${c.source + 1} later`} className="w-full" disabled={i === cards.length - 1} onClick={() => move(i, i + 1)}>
                           <ArrowRight className="size-3.5" />
                         </IconButton>
                       </>
                     )}
-                    <IconButton label={`Rotate page ${c.source + 1}`} className="size-8" onClick={() => rotateOne(c.key, 90)}>
+                    <IconButton label={`Rotate page ${c.source + 1}`} className={variant === 'organize' ? 'w-full' : undefined} onClick={() => rotateOne(c.key, 90)}>
                       <RotateCw className="size-3.5" />
                     </IconButton>
                     {variant === 'organize' && (
                       <IconButton
                         label={c.deleted ? `Keep page ${c.source + 1}` : `Delete page ${c.source + 1}`}
                         tone={c.deleted ? 'default' : 'danger'}
-                        className="size-8"
+                        className="w-full"
                         onClick={() => toggleDelete(c.key)}
                       >
                         {c.deleted ? <Undo2 className="size-3.5" /> : <Trash className="size-3.5" />}

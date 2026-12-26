@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { baseName, watermarkPdf, type WatermarkOptions } from '../lib/pdf/engine';
+import { useMemo, useState } from 'react';
+import { baseName, tilePoints, watermarkPdf, type WatermarkOptions } from '../lib/pdf/engine';
 import { toBlob, type Saveable } from '../lib/platform';
 import { plural } from '../lib/format';
 import { PdfGate } from '../components/PdfGate';
@@ -10,6 +10,16 @@ import { useJob, type LoadedPdf } from '../components/hooks';
 import { Button, Field, Notice, Segmented, Slider, cx, inputClass } from '../components/ui';
 
 export const SWATCHES = ['#15161a', '#b42318', '#0b4a40', '#1f3a8a', '#8a8d93'];
+
+const FONT = 'Helvetica, Arial, sans-serif';
+
+/** How wide the text is per point of size, for laying out the tiled preview. */
+function textWidth(text: string): number {
+  const ctx = document.createElement('canvas').getContext('2d');
+  if (!ctx) return text.length * 0.6;
+  ctx.font = `700 100px ${FONT}`;
+  return ctx.measureText(text).width / 100;
+}
 
 export default function WatermarkTool() {
   const [file, setFile] = useState<File | null>(null);
@@ -23,6 +33,8 @@ export default function WatermarkTool() {
 function WatermarkWorkspace({ doc, onClear }: { doc: LoadedPdf; onClear: () => void }) {
   const [opts, setOpts] = useState<WatermarkOptions>({ text: 'CONFIDENTIAL', opacity: 0.18, size: 56, angle: 35, color: '#b42318', layout: 'centre' });
   const job = useJob<Saveable & { replaced: number }>();
+  const label = opts.text.trim() || ' ';
+  const perPoint = useMemo(() => textWidth(label), [label]);
   const set = <K extends keyof WatermarkOptions>(k: K, v: WatermarkOptions[K]) => setOpts((o) => ({ ...o, [k]: v }));
 
   if (job.state.status === 'done') {
@@ -45,8 +57,6 @@ function WatermarkWorkspace({ doc, onClear }: { doc: LoadedPdf; onClear: () => v
       return { name: `${baseName(doc.file.name)} (watermarked).pdf`, blob: toBlob(r.bytes), replaced: r.replaced };
     });
 
-  const label = opts.text.trim() || ' ';
-
   return (
     <Workspace
       job={job.state}
@@ -55,13 +65,13 @@ function WatermarkWorkspace({ doc, onClear }: { doc: LoadedPdf; onClear: () => v
           <FileHeader file={doc.file} pages={doc.pages} onClear={onClear} />
           <PagePreview
             pdf={doc.pdf}
-            overlay={(pt) => {
+            overlay={(pt, page) => {
               const style = {
                 fontSize: pt(opts.size),
                 color: opts.color,
                 opacity: opts.opacity,
                 transform: `rotate(${-opts.angle}deg)`,
-                fontFamily: 'Helvetica, Arial, sans-serif',
+                fontFamily: FONT,
                 fontWeight: 700,
                 lineHeight: 1,
               } as const;
@@ -70,9 +80,14 @@ function WatermarkWorkspace({ doc, onClear }: { doc: LoadedPdf; onClear: () => v
                   <span style={style}>{label}</span>
                 </div>
               ) : (
-                <div className="pointer-events-none absolute -inset-1/2 flex flex-wrap content-center items-center justify-center gap-x-[1.6em] gap-y-[3em] overflow-hidden" style={{ transform: `rotate(${-opts.angle}deg)`, fontSize: pt(opts.size) }}>
-                  {Array.from({ length: 60 }, (_, i) => (
-                    <span key={i} style={{ ...style, transform: undefined, fontSize: 'inherit' }} className="whitespace-nowrap">
+                // The same places the saved file uses (tilePoints), measured from the bottom left.
+                <div className="pointer-events-none absolute inset-0 overflow-hidden">
+                  {tilePoints(page.w, page.h, perPoint * opts.size, opts.size).map(([x, y], i) => (
+                    <span
+                      key={i}
+                      style={{ ...style, left: pt(x), top: pt(page.h - y), transform: `translate(-50%, -50%) ${style.transform}` }}
+                      className="absolute whitespace-nowrap"
+                    >
                       {label}
                     </span>
                   ))}

@@ -87,3 +87,8 @@ export function chunkRanges(total: number, size: number): PageRange[] {
 export function describeRange(r: PageRange): string {
   return r.start === r.end ? `${r.start}` : `${r.start}-${r.end}`;
 }
+
+/** The document cut in the middle, the way Split starts out: "1-3, 4-5", or "1, 2" for two pages. */
+export function halves(total: number): string {
+  return chunkRanges(total, Math.ceil(total / 2)).map(describeRange).join(', ');
+}

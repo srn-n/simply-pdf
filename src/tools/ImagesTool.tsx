@@ -66,11 +66,25 @@ export default function ImagesTool() {
       main={
         <>
           <p className="px-1 text-sm text-ink-2">
-            <span className="num text-ink">{items.length}</span> images · one per page · drag to reorder
+            <span className="num text-ink">{items.length}</span> {items.length === 1 ? 'image' : 'images · one per page · drag to reorder'}
           </p>
           <Reorder.Group axis="y" values={items} onReorder={setItems} className="space-y-2.5">
             {items.map((item, i) => (
-              <ImageRow key={item.id} item={item} index={i} onRemove={() => setItems((p) => p.filter((x) => x.id !== item.id))} />
+              <ImageRow
+                key={item.id}
+                item={item}
+                index={i}
+                onRemove={() => setItems((p) => p.filter((x) => x.id !== item.id))}
+                onMove={(dir) =>
+                  setItems((p) => {
+                    const j = i + dir;
+                    if (j < 0 || j >= p.length) return p;
+                    const next = [...p];
+                    [next[i], next[j]] = [next[j], next[i]];
+                    return next;
+                  })
+                }
+              />
             ))}
           </Reorder.Group>
           <DropZone kind="images" multiple compact onFiles={add} title="Add more images" />
@@ -131,7 +145,7 @@ export default function ImagesTool() {
   );
 }
 
-function ImageRow({ item, index, onRemove }: { item: Item; index: number; onRemove: () => void }) {
+function ImageRow({ item, index, onRemove, onMove }: { item: Item; index: number; onRemove: () => void; onMove: (dir: -1 | 1) => void }) {
   const controls = useDragControls();
   const url = useObjectUrl(item.file);
   return (
@@ -139,9 +153,14 @@ function ImageRow({ item, index, onRemove }: { item: Item; index: number; onRemo
       <Sheet className="flex items-center gap-2 py-2 pr-2 pl-1 sm:gap-3">
         <button
           type="button"
-          aria-label={`Drag ${item.file.name} to reorder`}
-          className="flex h-14 w-8 shrink-0 cursor-grab touch-none items-center justify-center text-ink-3 hover:text-ink"
+          aria-label={`Drag ${item.file.name} to reorder. Use arrow keys to move.`}
+          className="flex h-14 w-8 shrink-0 cursor-grab touch-none items-center justify-center text-ink-3 hover:text-ink active:cursor-grabbing"
           onPointerDown={(e) => controls.start(e)}
+          onKeyDown={(e) => {
+            if (e.key !== 'ArrowUp' && e.key !== 'ArrowDown') return;
+            e.preventDefault();
+            onMove(e.key === 'ArrowUp' ? -1 : 1);
+          }}
         >
           <GripVertical className="size-4" />
         </button>
